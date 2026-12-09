@@ -12,23 +12,28 @@
         "[]": "必填或在对应条件下必填",
         "{}": "按触发方式或对象类型选填"
       },
-      "surface": "{'触发条件'，} '主语'应{以'周期时间' '时间误差'为周期} 【采样】 '对象'{[，误差不超过'采样精度']}。",
+      "surface": "{'响应式触发'，} '操作主体'应{以'周期时间' '时间误差'为周期} 【采样】 '数据'{[，误差不超过'采样精度']}。",
       "slots": [
         {
           "id": "hasSubject",
-          "label": "主语",
+          "label": "操作主体",
           "valueType": "OperationSubject",
           "presence": "required",
-          "definition": "执行采样的主语。",
+          "definition": "执行采样的主体。",
           "patterns": [
+            "^(?:(?:软件高级需求|软件低级需求|(?:系统|设备|软件|硬件)(?:级需求|需求|级))\\s*[：:，,]\\s*)?\\s*(?P<v>[^，,。；;：:]{1,35}?)(?=应当|必须|应|须)",
             "(?:^|[，,])\\s*(?P<v>[^，,。；;]{1,35}?)(?=应当|必须|应|须)"
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasSubject"
+          ]
         },
         {
           "id": "operator",
+          "internal": true,
           "label": "操作词",
           "valueType": "text",
           "presence": "required",
@@ -42,7 +47,7 @@
         },
         {
           "id": "hasData",
-          "label": "采样对象",
+          "label": "数据",
           "valueType": "Data",
           "presence": "required",
           "definition": "采样的物理量或数据对象。",
@@ -51,11 +56,14 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasData"
+          ]
         },
         {
           "id": "hasTrigger",
-          "label": "触发条件",
+          "label": "响应式触发",
           "valueType": "ResponseTrigger",
           "presence": "conditional",
           "definition": "启动采样的显式条件或事件。",
@@ -64,7 +72,10 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTrigger"
+          ]
         },
         {
           "id": "hasPeriod",
@@ -77,7 +88,11 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTrigger",
+            "hasPeriod"
+          ]
         },
         {
           "id": "hasTimeError",
@@ -90,7 +105,11 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTrigger",
+            "hasTimeError"
+          ]
         },
         {
           "id": "hasAccuracy",
@@ -103,46 +122,75 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasAccuracy"
+          ]
         },
         {
           "id": "samples",
-          "label": "采样设备",
+          "label": "设备",
           "valueType": "Device",
           "presence": "optional",
           "definition": "显式写出的被采样设备。",
           "patterns": [
-            "(?:从|通过)\\s*(?P<v>[^，,。；;]{1,40}?)(?=的(?:端口|接口))"
+            "(?:从|通过)\\s*(?P<v>[^，,。；;]{1,40}?)(?=的(?:端口|接口))",
+            "(?:从|通过)\\s*(?P<v>[^，,。；;]{1,40}?)(?=\\s*(?:按|采样))"
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "samples"
+          ]
         },
         {
           "id": "hasPort",
           "label": "端口",
           "valueType": "Port",
           "presence": "optional",
-          "definition": "采样设备上明确使用的端口。",
+          "definition": "设备上明确用于本次采样的端口。",
           "patterns": [
             "(?:端口|接口)\\s*(?P<v>[A-Za-z][A-Za-z0-9_-]*)(?=\\s|按|采样|[，,。]|$)"
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "samples",
+            "hasPort"
+          ]
         },
         {
           "id": "hasProtocol",
           "label": "协议",
           "valueType": "Protocol",
           "presence": "optional",
-          "definition": "采样设备使用的协议。",
+          "definition": "设备在本次采样中使用的协议。",
           "patterns": [
             "(?:按|采用|通过)\\s*(?P<v>[A-Za-z][A-Za-z0-9./_-]*)\\s*协议"
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "samples",
+            "hasProtocol"
+          ]
+        },
+        {
+          "id": "hasResponseTime",
+          "label": "响应时间",
+          "valueType": "ResponseTime",
+          "presence": "optional",
+          "definition": "该设备明确给出的响应时间。",
+          "patterns": [
+            "响应时间(?:为|不超过|[:：])\\s*(?P<v>\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|ms|[μµu]s|ns|min|s))"
+          ],
+          "path": [
+            "samples",
+            "hasResponseTime"
+          ]
         }
       ],
       "verbs": [
@@ -151,14 +199,14 @@
       "triggerVariants": [
         {
           "id": "T_Sampling_Responsive",
-          "surface": "['触发条件']，'主语'应【采样】'对象'。",
+          "surface": "['响应式触发']，'操作主体'应【采样】'数据'。",
           "requires": [
             "hasTrigger"
           ]
         },
         {
           "id": "T_Sampling_Periodic",
-          "surface": "'主语'应以'周期时间' '时间误差'为周期【采样】'对象'。",
+          "surface": "'操作主体'应以'周期时间' '时间误差'为周期【采样】'数据'。",
           "requires": [
             "hasPeriod",
             "hasTimeError"
@@ -168,7 +216,7 @@
       "constraints": [
         {
           "id": "S01",
-          "description": "明确采样主语和对象",
+          "description": "明确操作主体和数据",
           "alwaysRequire": [
             "hasSubject",
             "hasData"
@@ -184,7 +232,7 @@
         },
         {
           "id": "S03",
-          "description": "核对采样对象类型与采样精度",
+          "description": "核对数据类型与采样精度",
           "when": {
             "slot": "hasData",
             "type": "PhysicalQuantity"
@@ -195,7 +243,7 @@
         },
         {
           "id": "S04",
-          "description": "核对软件级采样对象类型",
+          "description": "核对软件级采样的数据类型",
           "when": {
             "requirementClass": "SoftwareRequirement"
           },
@@ -309,6 +357,11 @@
               "#requirement",
               "a",
               ":Sampling"
+            ],
+            [
+              "#requirement",
+              "label",
+              "@text"
             ]
           ]
         },
@@ -574,86 +627,6 @@
         },
         {
           "when": {
-            "eq": [
-              "hasSubject",
-              "软件"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":SoftwareRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":Software"
-            ]
-          ]
-        },
-        {
-          "when": {
-            "eq": [
-              "hasSubject",
-              "系统"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":SystemRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":System"
-            ]
-          ]
-        },
-        {
-          "when": {
-            "eq": [
-              "hasSubject",
-              "设备"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":DeviceRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":Device"
-            ]
-          ]
-        },
-        {
-          "when": {
-            "eq": [
-              "hasSubject",
-              "硬件"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":HardwareRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":Hardware"
-            ]
-          ]
-        },
-        {
-          "when": {
             "matches": [
               "periodUnit",
               "^(?:Hz|kHz|MHz|赫兹)$"
@@ -721,6 +694,31 @@
               ":ExternalTrigger"
             ]
           ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.samples",
+              "seen.hasResponseTime"
+            ]
+          },
+          "triples": [
+            [
+              "#samples",
+              "hasResponseTime",
+              "#hasResponseTime"
+            ],
+            [
+              "#hasResponseTime",
+              "a",
+              ":ResponseTime"
+            ],
+            [
+              "#hasResponseTime",
+              "label",
+              "@hasResponseTime"
+            ]
+          ]
         }
       ],
       "examples": [
@@ -743,29 +741,19 @@
           "name": "数据对象采样"
         }
       ],
-      "ruleConclusions": {
-        "HasSystemSubject": "系统需求应具有系统主体",
-        "HasAtLeastOneTrigger": "原子需求应明确至少一个触发条件",
-        "HasSamplingAccuracy": "物理量采样应具有采样精度",
-        "HasZeroSamplingAccuracy": "数据对象采样的采样精度关联数为零"
-      },
-      "levelValues": [
-        "系统",
-        "设备",
-        "软件",
-        "硬件"
-      ],
+      "ruleConclusions": {},
       "extraction": {
         "unit": "一条采样义务",
         "preserve": "模型以空字符串表示未找到字段，API 的 evidence 为 null 表示无已定位原文。保存每个已定位值和字符起止位置。",
-        "portBinding": "按原文将端口关联到明确写出的采样设备。",
+        "portBinding": "按原文将端口关联到明确写出的设备。",
         "outputFields": [
           "matchedVariants",
           "slots",
           "evidence",
           "violations",
           "undetermined"
-        ]
+        ],
+        "instructions": "需求层级是需求个体的分类，请勿把层级标签填入操作主体。操作对象仅在原文单独表达时提取，不能用其他槽位的值代填。"
       },
       "promptExample": "「软件应以100ms（±2ms）为周期采样温度传感器输入。」中，hasSubject=软件、hasPeriod=100ms、hasTimeError=±2ms、operator=采样、hasData=温度传感器输入，其他字段为空。",
       "generation": {
@@ -780,13 +768,36 @@
             ],
             "text": "为周期"
           },
+          {
+            "when": [
+              "samples"
+            ],
+            "unless": [
+              "hasPort"
+            ],
+            "text": "从{samples}"
+          },
           "从{samples}的端口{hasPort}",
           "按{hasProtocol}协议",
           "{operator}{hasData}",
           "，误差不超过{hasAccuracy}",
+          "，响应时间为{hasResponseTime}",
           "。"
         ]
-      }
+      },
+      "owlFieldModel": true,
+      "derivedFields": [
+        {
+          "id": "hasUnit",
+          "label": "单位",
+          "valueType": "Unit",
+          "path": [
+            "hasTrigger",
+            "hasPeriod",
+            "hasUnit"
+          ]
+        }
+      ]
     },
     {
       "id": "T_ControlOutput",
@@ -800,23 +811,28 @@
         "[]": "必填或在对应条件下必填",
         "{}": "按触发方式或对象类型选填"
       },
-      "surface": "{'触发条件'，} '主语'应{以'周期时间' '时间误差'为周期}【发送】'控制信号'{至'设备'}{[，允许误差'允许误差']}。",
+      "surface": "{'响应式触发'，} '操作主体'应{以'周期时间' '时间误差'为周期}【发送】'控制信号'{至'设备'}{[，允许误差'允许误差']}。",
       "slots": [
         {
           "id": "hasSubject",
-          "label": "主语",
+          "label": "操作主体",
           "valueType": "OperationSubject",
           "presence": "required",
-          "definition": "执行采样的主语。",
+          "definition": "执行控制输出的主体。",
           "patterns": [
+            "^(?:(?:软件高级需求|软件低级需求|(?:系统|设备|软件|硬件)(?:级需求|需求|级))\\s*[：:，,]\\s*)?\\s*(?P<v>[^，,。；;：:]{1,35}?)(?=应当|必须|应|须)",
             "(?:^|[，,])\\s*(?P<v>[^，,。；;]{1,35}?)(?=应当|必须|应|须)"
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasSubject"
+          ]
         },
         {
           "id": "operator",
+          "internal": true,
           "label": "操作词",
           "valueType": "text",
           "presence": "required",
@@ -839,20 +855,28 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "sends"
+          ]
         },
         {
           "id": "sendsTo",
-          "label": "接收设备",
+          "label": "发送至设备",
           "valueType": "Device",
           "presence": "conditional",
           "definition": "控制输出的目标设备。",
           "patterns": [
+            "(?:至|到|给)\\s*(?P<v>[^，,。；;]{1,40}?)(?=的(?:端口|接口)|[，,。；;]|$)",
+            "向\\s*(?P<v>[^，,。；;]{1,40}?)(?=\\s*(?:发送|输出))",
             "(?:至|到|给)\\s*(?P<v>[^，,。；;]{1,40}?)(?=[，,。；;]|$)"
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "sendsTo"
+          ]
         },
         {
           "id": "hasTolerance",
@@ -865,20 +889,26 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTolerance"
+          ]
         },
         {
           "id": "hasTrigger",
-          "label": "触发条件",
+          "label": "响应式触发",
           "valueType": "ResponseTrigger",
           "presence": "conditional",
-          "definition": "启动采样的显式条件或事件。",
+          "definition": "启动控制输出的显式条件或事件。",
           "patterns": [
             "(?P<v>当[^，,。]{1,80}?(?:时|后))(?=[，,])"
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTrigger"
+          ]
         },
         {
           "id": "hasPeriod",
@@ -891,7 +921,11 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTrigger",
+            "hasPeriod"
+          ]
         },
         {
           "id": "hasTimeError",
@@ -904,7 +938,59 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTrigger",
+            "hasTimeError"
+          ]
+        },
+        {
+          "id": "hasPort",
+          "label": "端口",
+          "valueType": "Port",
+          "presence": "optional",
+          "definition": "接收设备明确使用的端口。",
+          "patterns": [
+            "(?:端口|接口)\\s*(?P<v>[A-Za-z][A-Za-z0-9_-]*)(?=\\s|按|采样|[，,。]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": "",
+          "path": [
+            "sendsTo",
+            "hasPort"
+          ]
+        },
+        {
+          "id": "hasProtocol",
+          "label": "协议",
+          "valueType": "Protocol",
+          "presence": "optional",
+          "definition": "接收设备明确使用的协议。",
+          "patterns": [
+            "(?:按|采用|通过)\\s*(?P<v>[A-Za-z][A-Za-z0-9./_-]*)\\s*协议"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": "",
+          "path": [
+            "sendsTo",
+            "hasProtocol"
+          ]
+        },
+        {
+          "id": "hasResponseTime",
+          "label": "响应时间",
+          "valueType": "ResponseTime",
+          "presence": "optional",
+          "definition": "该设备明确给出的响应时间。",
+          "patterns": [
+            "响应时间(?:为|不超过|[:：])\\s*(?P<v>\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|ms|[μµu]s|ns|min|s))"
+          ],
+          "path": [
+            "sendsTo",
+            "hasResponseTime"
+          ]
         }
       ],
       "verbs": [
@@ -915,7 +1001,7 @@
       "triggerVariants": [
         {
           "id": "T_ControlOutput_Responsive",
-          "surface": "['触发条件']，'主语'应【发送】'控制信号'至'设备'。",
+          "surface": "['响应式触发']，'操作主体'应【发送】'控制信号'至'设备'。",
           "requires": [
             "hasTrigger",
             "sends"
@@ -923,7 +1009,7 @@
         },
         {
           "id": "T_ControlOutput_Periodic",
-          "surface": "'主语'应以'周期时间' '时间误差'为周期【发送】'控制信号'至'设备'。",
+          "surface": "'操作主体'应以'周期时间' '时间误差'为周期【发送】'控制信号'至'设备'。",
           "requires": [
             "hasPeriod",
             "hasTimeError",
@@ -934,7 +1020,7 @@
       "constraints": [
         {
           "id": "C01",
-          "description": "明确控制输出主语和控制信号",
+          "description": "明确控制输出操作主体和控制信号",
           "alwaysRequire": [
             "hasSubject",
             "sends"
@@ -1022,6 +1108,11 @@
               "#requirement",
               "a",
               ":ControlOutput"
+            ],
+            [
+              "#requirement",
+              "label",
+              "@text"
             ]
           ]
         },
@@ -1207,86 +1298,6 @@
         },
         {
           "when": {
-            "eq": [
-              "hasSubject",
-              "软件"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":SoftwareRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":Software"
-            ]
-          ]
-        },
-        {
-          "when": {
-            "eq": [
-              "hasSubject",
-              "系统"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":SystemRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":System"
-            ]
-          ]
-        },
-        {
-          "when": {
-            "eq": [
-              "hasSubject",
-              "设备"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":DeviceRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":Device"
-            ]
-          ]
-        },
-        {
-          "when": {
-            "eq": [
-              "hasSubject",
-              "硬件"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":HardwareRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":Hardware"
-            ]
-          ]
-        },
-        {
-          "when": {
             "matches": [
               "periodUnit",
               "^(?:Hz|kHz|MHz|赫兹)$"
@@ -1384,12 +1395,87 @@
               "=DataObject"
             ]
           ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.sendsTo",
+              "seen.hasPort"
+            ]
+          },
+          "triples": [
+            [
+              "#sendsTo",
+              "hasPort",
+              "#hasPort"
+            ],
+            [
+              "#hasPort",
+              "a",
+              ":Port"
+            ],
+            [
+              "#hasPort",
+              "label",
+              "@hasPort"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.sendsTo",
+              "seen.hasProtocol"
+            ]
+          },
+          "triples": [
+            [
+              "#sendsTo",
+              "hasProtocol",
+              "#hasProtocol"
+            ],
+            [
+              "#hasProtocol",
+              "a",
+              ":Protocol"
+            ],
+            [
+              "#hasProtocol",
+              "label",
+              "@hasProtocol"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.sendsTo",
+              "seen.hasResponseTime"
+            ]
+          },
+          "triples": [
+            [
+              "#sendsTo",
+              "hasResponseTime",
+              "#hasResponseTime"
+            ],
+            [
+              "#hasResponseTime",
+              "a",
+              ":ResponseTime"
+            ],
+            [
+              "#hasResponseTime",
+              "label",
+              "@hasResponseTime"
+            ]
+          ]
         }
       ],
       "examples": [
         {
           "id": "control-output-basic",
-          "text": "设备应以100ms（±2ms）为周期向飞控计算机发送控制信号，允许误差不超过0.5V。",
+          "text": "设备应以100ms（±2ms）为周期向飞控计算机发送调节电压，误差不超过0.5V。",
           "context": {
             "topology": "",
             "multiplicity": ""
@@ -1397,12 +1483,8 @@
           "name": "控制输出示例"
         }
       ],
-      "ruleConclusions": {
-        "HasControlSignal": "控制输出应具有控制信号",
-        "HasReceiver": "控制输出应说明接收设备",
-        "HasTolerance": "物理量控制信号应具有允许误差"
-      },
-      "promptExample": "「设备应以100ms（±2ms）为周期向飞控计算机发送控制信号，允许误差不超过0.5V。」中，hasSubject=设备、hasPeriod=100ms、hasTimeError=±2ms、operator=发送、sends=控制信号、sendsTo=飞控计算机、hasTolerance=0.5V，其他字段为空。",
+      "ruleConclusions": {},
+      "promptExample": "「设备应以100ms（±2ms）为周期向飞控计算机发送调节电压，误差不超过0.5V。」中，hasSubject=设备、hasPeriod=100ms、hasTimeError=±2ms、operator=发送、sends=调节电压、sendsTo=飞控计算机、hasTolerance=0.5V，其他字段为空。",
       "generation": {
         "segments": [
           "{hasTrigger}，",
@@ -1416,8 +1498,19 @@
             "text": "为周期"
           },
           "{operator}{sends}",
-          "至{sendsTo}",
-          "，允许误差{hasTolerance}",
+          {
+            "when": [
+              "sendsTo"
+            ],
+            "unless": [
+              "hasPort"
+            ],
+            "text": "至{sendsTo}"
+          },
+          "至{sendsTo}的端口{hasPort}",
+          "，采用{hasProtocol}协议",
+          "，误差不超过{hasTolerance}",
+          "，响应时间为{hasResponseTime}",
           "。"
         ]
       },
@@ -1459,12 +1552,6 @@
         "秒": "s"
       },
       "disjointEvidence": [],
-      "levelValues": [
-        "系统",
-        "设备",
-        "软件",
-        "硬件"
-      ],
       "extraction": {
         "unit": "一条采样义务",
         "preserve": "模型以空字符串表示未找到字段，API 的 evidence 为 null 表示无已定位原文。保存每个已定位值和字符起止位置。",
@@ -1475,8 +1562,22 @@
           "evidence",
           "violations",
           "undetermined"
-        ]
-      }
+        ],
+        "instructions": "需求层级是需求个体的分类，请勿把层级标签填入操作主体。操作对象仅在原文单独表达时提取，不能用其他槽位的值代填。"
+      },
+      "owlFieldModel": true,
+      "derivedFields": [
+        {
+          "id": "hasUnit",
+          "label": "单位",
+          "valueType": "Unit",
+          "path": [
+            "hasTrigger",
+            "hasPeriod",
+            "hasUnit"
+          ]
+        }
+      ]
     },
     {
       "id": "T_Computation",
@@ -1490,23 +1591,28 @@
         "[]": "必填或在对应条件下必填",
         "{}": "按触发方式或对象类型选填"
       },
-      "surface": "{'触发条件'，} '主语'应{以'周期时间' '时间误差'为周期}{根据'计算依据'}【计算】'目标量'{[，结果误差不超过'结果偏差']}。",
+      "surface": "{'响应式触发'，} '操作主体'应{以'周期时间' '时间误差'为周期}{根据'计算依据'}【计算】'输出数据'{[，结果误差不超过'结果偏差']}。",
       "slots": [
         {
           "id": "hasSubject",
-          "label": "主语",
+          "label": "操作主体",
           "valueType": "OperationSubject",
           "presence": "required",
-          "definition": "执行采样的主语。",
+          "definition": "执行计算的主体。",
           "patterns": [
+            "^(?:(?:软件高级需求|软件低级需求|(?:系统|设备|软件|硬件)(?:级需求|需求|级))\\s*[：:，,]\\s*)?\\s*(?P<v>[^，,。；;：:]{1,35}?)(?=应当|必须|应|须)",
             "(?:^|[，,])\\s*(?P<v>[^，,。；;]{1,35}?)(?=应当|必须|应|须)"
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasSubject"
+          ]
         },
         {
           "id": "operator",
+          "internal": true,
           "label": "操作词",
           "valueType": "text",
           "presence": "required",
@@ -1520,7 +1626,7 @@
         },
         {
           "id": "hasOutputData",
-          "label": "目标量",
+          "label": "输出数据",
           "valueType": "Data",
           "presence": "required",
           "definition": "计算得到的目标量。",
@@ -1529,7 +1635,10 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasOutputData"
+          ]
         },
         {
           "id": "hasInputData",
@@ -1538,11 +1647,15 @@
           "presence": "conditional",
           "definition": "计算所依据的输入数据。",
           "patterns": [
-            "(?:根据|由|输入)\\s*(?P<v>[^，,。；;]{1,100}?)(?=计算|解算|进行|，|,|。|；|;|$)"
+            "以\\s*(?P<v>[^，,。；;]{1,100}?)\\s*为输入",
+            "输入\\s*[:：]\\s*(?P<v>[^，,。；;]{1,100}?)(?=计算|解算|进行|，|,|。|；|;|$)"
           ],
           "contextPattern": "",
-          "reject": "",
-          "validate": ""
+          "reject": "^(?:公式|算法|方程|表达式)",
+          "validate": "",
+          "path": [
+            "hasInputData"
+          ]
         },
         {
           "id": "hasBasis",
@@ -1555,11 +1668,14 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasBasis"
+          ]
         },
         {
           "id": "hasResultDeviation",
-          "label": "结果偏差",
+          "label": "结果偏差要求",
           "valueType": "ResultDeviation",
           "presence": "conditional",
           "definition": "物理量计算结果的允许误差。",
@@ -1568,20 +1684,26 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasResultDeviation"
+          ]
         },
         {
           "id": "hasTrigger",
-          "label": "触发条件",
+          "label": "响应式触发",
           "valueType": "ResponseTrigger",
           "presence": "conditional",
-          "definition": "启动采样的显式条件或事件。",
+          "definition": "启动计算的显式条件或事件。",
           "patterns": [
             "(?P<v>当[^，,。]{1,80}?(?:时|后))(?=[，,])"
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTrigger"
+          ]
         },
         {
           "id": "hasPeriod",
@@ -1594,7 +1716,11 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTrigger",
+            "hasPeriod"
+          ]
         },
         {
           "id": "hasTimeError",
@@ -1607,7 +1733,11 @@
           ],
           "contextPattern": "",
           "reject": "",
-          "validate": ""
+          "validate": "",
+          "path": [
+            "hasTrigger",
+            "hasTimeError"
+          ]
         }
       ],
       "verbs": [
@@ -1617,7 +1747,7 @@
       "triggerVariants": [
         {
           "id": "T_Computation_Responsive",
-          "surface": "['触发条件']，'主语'应{根据'计算依据'}【计算】'目标量'。",
+          "surface": "['响应式触发']，'操作主体'应{根据'计算依据'}【计算】'输出数据'。",
           "requires": [
             "hasTrigger",
             "hasBasis",
@@ -1626,7 +1756,7 @@
         },
         {
           "id": "T_Computation_Periodic",
-          "surface": "'主语'应以'周期时间' '时间误差'为周期{根据'计算依据'}【计算】'目标量'。",
+          "surface": "'操作主体'应以'周期时间' '时间误差'为周期{根据'计算依据'}【计算】'输出数据'。",
           "requires": [
             "hasPeriod",
             "hasTimeError",
@@ -1638,7 +1768,7 @@
       "constraints": [
         {
           "id": "P01",
-          "description": "明确计算主语和目标量",
+          "description": "明确计算操作主体和目标量",
           "alwaysRequire": [
             "hasSubject",
             "hasOutputData"
@@ -1750,6 +1880,11 @@
               "#requirement",
               "a",
               ":Computation"
+            ],
+            [
+              "#requirement",
+              "label",
+              "@text"
             ]
           ]
         },
@@ -1955,86 +2090,6 @@
         },
         {
           "when": {
-            "eq": [
-              "hasSubject",
-              "软件"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":SoftwareRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":Software"
-            ]
-          ]
-        },
-        {
-          "when": {
-            "eq": [
-              "hasSubject",
-              "系统"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":SystemRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":System"
-            ]
-          ]
-        },
-        {
-          "when": {
-            "eq": [
-              "hasSubject",
-              "设备"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":DeviceRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":Device"
-            ]
-          ]
-        },
-        {
-          "when": {
-            "eq": [
-              "hasSubject",
-              "硬件"
-            ]
-          },
-          "triples": [
-            [
-              "#requirement",
-              "a",
-              ":HardwareRequirement"
-            ],
-            [
-              "#hasSubject",
-              "a",
-              ":Hardware"
-            ]
-          ]
-        },
-        {
-          "when": {
             "matches": [
               "periodUnit",
               "^(?:Hz|kHz|MHz|赫兹)$"
@@ -2167,7 +2222,7 @@
       "examples": [
         {
           "id": "computation-basic",
-          "text": "设备应根据公式T=V×100计算目标温度，结果误差不超过2%。",
+          "text": "设备应以100ms（±2ms）为周期，以电压V为输入，根据公式T=V×100计算目标温度，结果误差不超过2%。",
           "context": {
             "topology": "",
             "multiplicity": ""
@@ -2175,13 +2230,8 @@
           "name": "计算示例"
         }
       ],
-      "ruleConclusions": {
-        "HasBasis": "计算应具有计算依据",
-        "HasInputData": "计算应具有输入数据",
-        "HasOutputData": "计算应具有输出数据",
-        "HasResultDeviation": "物理量计算结果应具有结果偏差要求"
-      },
-      "promptExample": "「设备应根据公式T=V×100计算目标温度，结果误差不超过2%。」中，hasSubject=设备、operator=计算、hasBasis=公式T=V×100、hasOutputData=目标温度、hasResultDeviation=2%，其他字段为空。",
+      "ruleConclusions": {},
+      "promptExample": "「设备应以100ms（±2ms）为周期，以电压V为输入，根据公式T=V×100计算目标温度，结果误差不超过2%。」中，hasSubject=设备、hasPeriod=100ms、hasTimeError=±2ms、operator=计算、hasInputData=电压V、hasBasis=公式T=V×100、hasOutputData=目标温度、hasResultDeviation=2%，其他字段为空。",
       "generation": {
         "segments": [
           "{hasTrigger}，",
@@ -2192,8 +2242,9 @@
             "when": [
               "hasPeriod"
             ],
-            "text": "为周期"
+            "text": "为周期，"
           },
+          "以{hasInputData}为输入，",
           "根据{hasBasis}",
           "{operator}{hasOutputData}",
           "，结果误差不超过{hasResultDeviation}",
@@ -2238,12 +2289,6 @@
         "秒": "s"
       },
       "disjointEvidence": [],
-      "levelValues": [
-        "系统",
-        "设备",
-        "软件",
-        "硬件"
-      ],
       "extraction": {
         "unit": "一条采样义务",
         "preserve": "模型以空字符串表示未找到字段，API 的 evidence 为 null 表示无已定位原文。保存每个已定位值和字符起止位置。",
@@ -2254,16 +2299,511 @@
           "evidence",
           "violations",
           "undetermined"
-        ]
-      }
+        ],
+        "instructions": "需求层级是需求个体的分类，请勿把层级标签填入操作主体。操作对象仅在原文单独表达时提取，不能用其他槽位的值代填。"
+      },
+      "owlFieldModel": true,
+      "derivedFields": [
+        {
+          "id": "hasUnit",
+          "label": "单位",
+          "valueType": "Unit",
+          "path": [
+            "hasTrigger",
+            "hasPeriod",
+            "hasUnit"
+          ]
+        }
+      ]
     },
     {
       "id": "T_CommandStorage",
       "label": "命令式存储",
       "requirementClass": "CommandStorage",
-      "status": "placeholder",
-      "slots": [],
-      "rdfPlan": []
+      "status": "configured",
+      "slots": [
+        {
+          "id": "hasSubject",
+          "label": "操作主体",
+          "valueType": "OperationSubject",
+          "presence": "required",
+          "definition": "执行采样的主体。",
+          "patterns": [
+            "^(?:(?:软件高级需求|软件低级需求|(?:系统|设备|软件|硬件)(?:级需求|需求|级))\\s*[：:，,]\\s*)?\\s*(?P<v>[^，,。；;：:]{1,35}?)(?=应当|必须|应|须)",
+            "(?:^|[，,])\\s*(?P<v>[^，,。；;]{1,35}?)(?=应当|必须|应|须)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": "",
+          "path": [
+            "hasSubject"
+          ]
+        },
+        {
+          "id": "operator",
+          "internal": true,
+          "label": "操作词",
+          "valueType": "text",
+          "presence": "required",
+          "definition": "原文中的存储谓词。",
+          "patterns": [
+            "(?P<v>存储|写入|保存)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasTrigger",
+          "label": "响应式触发",
+          "valueType": "ResponseTrigger",
+          "presence": "conditional",
+          "definition": "启动命令式存储的条件或事件。",
+          "patterns": [
+            "(?P<v>当[^，,。]{1,80}?(?:时|后))(?=[，,])"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": "",
+          "path": [
+            "hasTrigger"
+          ]
+        },
+        {
+          "id": "hasPeriod",
+          "label": "周期时间",
+          "valueType": "Period",
+          "presence": "conditional",
+          "definition": "周期数值及时间或频率单位。",
+          "patterns": [
+            "(?:以|每隔|周期为)\\s*(?P<v>\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))(?=\\s*(?:[（(，,]|为周期|采样|$))"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": "",
+          "path": [
+            "hasTrigger",
+            "hasPeriod"
+          ]
+        },
+        {
+          "id": "hasTimeError",
+          "label": "时间误差",
+          "valueType": "TimeError",
+          "presence": "conditional",
+          "definition": "周期允许的时间偏差，含单位。",
+          "patterns": [
+            "(?:[（(]|允许误差(?:为)?\\s*)(?P<v>±\\s*\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))(?=\\s*[）),，。]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": "",
+          "path": [
+            "hasTrigger",
+            "hasTimeError"
+          ]
+        },
+        {
+          "id": "receives",
+          "label": "输入数据",
+          "valueType": "InputData",
+          "presence": "optional",
+          "definition": "命令式存储接收的数据。",
+          "patterns": [
+            "接收\\s*(?P<v>[^，,。；;]{1,100}?)(?=并|后|[，,。；;]|$)"
+          ],
+          "path": [
+            "receives"
+          ]
+        },
+        {
+          "id": "stores",
+          "label": "存储实体",
+          "valueType": "StoredEntity",
+          "presence": "required",
+          "definition": "命令式存储所保存的实体。",
+          "patterns": [
+            "(?:存储|写入|保存)\\s*(?P<v>[^，,。；;]{1,100}?)(?=[，,。；;]|$)"
+          ],
+          "path": [
+            "stores"
+          ]
+        }
+      ],
+      "rdfPlan": [
+        {
+          "when": true,
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":CommandStorage"
+            ],
+            [
+              "#requirement",
+              "label",
+              "@text"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasSubject",
+          "triples": [
+            [
+              "#requirement",
+              "hasSubject",
+              "#hasSubject"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":OperationSubject"
+            ],
+            [
+              "#hasSubject",
+              "label",
+              "@hasSubject"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasTrigger",
+          "triples": [
+            [
+              "#requirement",
+              "hasTrigger",
+              "#hasTrigger"
+            ],
+            [
+              "#hasTrigger",
+              "a",
+              ":ResponseTrigger"
+            ],
+            [
+              "#hasTrigger",
+              "label",
+              "@hasTrigger"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasPeriod",
+          "triples": [
+            [
+              "#requirement",
+              "hasTrigger",
+              "#timeTrigger"
+            ],
+            [
+              "#timeTrigger",
+              "a",
+              ":TimeTrigger"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasPeriod",
+          "triples": [
+            [
+              "#timeTrigger",
+              "hasPeriod",
+              "#hasPeriod"
+            ],
+            [
+              "#hasPeriod",
+              "a",
+              ":Period"
+            ],
+            [
+              "#hasPeriod",
+              "label",
+              "@hasPeriod"
+            ]
+          ]
+        },
+        {
+          "when": "periodUnit",
+          "triples": [
+            [
+              "#hasPeriod",
+              "hasUnit",
+              "#periodUnit"
+            ],
+            [
+              "#periodUnit",
+              "a",
+              ":Unit"
+            ],
+            [
+              "#periodUnit",
+              "label",
+              "@periodUnit"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasPeriod",
+              "seen.hasTimeError"
+            ]
+          },
+          "triples": [
+            [
+              "#timeTrigger",
+              "hasTimeError",
+              "#hasTimeError"
+            ],
+            [
+              "#hasTimeError",
+              "a",
+              ":TimeError"
+            ],
+            [
+              "#hasTimeError",
+              "label",
+              "@hasTimeError"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "matches": [
+              "periodUnit",
+              "^(?:Hz|kHz|MHz|赫兹)$"
+            ]
+          },
+          "triples": [
+            [
+              "#periodUnit",
+              "a",
+              ":Frequency"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "matches": [
+              "periodUnit",
+              "^(?:毫秒|微秒|纳秒|秒|分钟|ms|[μµu]s|ns|min|s)$"
+            ]
+          },
+          "triples": [
+            [
+              "#periodUnit",
+              "a",
+              ":TimeUnit"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasTrigger",
+              {
+                "eq": [
+                  "ctx.stateKind",
+                  "internal"
+                ]
+              }
+            ]
+          },
+          "triples": [
+            [
+              "#hasTrigger",
+              "a",
+              ":InternalTrigger"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasTrigger",
+              {
+                "eq": [
+                  "ctx.stateKind",
+                  "external"
+                ]
+              }
+            ]
+          },
+          "triples": [
+            [
+              "#hasTrigger",
+              "a",
+              ":ExternalTrigger"
+            ]
+          ]
+        },
+        {
+          "when": "seen.receives",
+          "triples": [
+            [
+              "#requirement",
+              "receives",
+              "#receives"
+            ],
+            [
+              "#receives",
+              "a",
+              ":InputData"
+            ],
+            [
+              "#receives",
+              "label",
+              "@receives"
+            ]
+          ]
+        },
+        {
+          "when": "seen.stores",
+          "triples": [
+            [
+              "#requirement",
+              "stores",
+              "#stores"
+            ],
+            [
+              "#stores",
+              "a",
+              ":StoredEntity"
+            ],
+            [
+              "#stores",
+              "label",
+              "@stores"
+            ]
+          ]
+        }
+      ],
+      "classification": "接收输入数据并存储实体。",
+      "owlFieldModel": true,
+      "notation": {
+        "[]": "必填或在对应条件下必填",
+        "{}": "按触发方式或对象类型选填"
+      },
+      "surface": "{'响应式触发'，} {'操作对象'，} '操作主体'应{以'周期时间' '时间误差'为周期}{接收'输入数据'并}【存储】'存储实体'。",
+      "verbs": [
+        "存储",
+        "写入",
+        "保存"
+      ],
+      "triggerVariants": [
+        {
+          "id": "T_CommandStorage_Responsive",
+          "surface": "['响应式触发']，'操作主体'应【存储】'存储实体'。",
+          "requires": [
+            "hasTrigger"
+          ]
+        },
+        {
+          "id": "T_CommandStorage_Periodic",
+          "surface": "'操作主体'应以'周期时间'为周期【存储】'存储实体'。",
+          "requires": [
+            "hasPeriod"
+          ]
+        }
+      ],
+      "scope": {
+        "operator": "operator",
+        "notSend": "(?:非存储|取消存储)",
+        "negative": "(?:不应|不得|禁止)\\s*(?:接收|存储|写入|保存)",
+        "ambiguous": "(?:可以|可选)\\s*(?:存储|写入|保存)"
+      },
+      "derivations": [
+        [
+          "periodUnit",
+          "capture",
+          [
+            [
+              "hasPeriod",
+              "^\\d+(?:\\.\\d+)?\\s*(?P<v>(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))$"
+            ]
+          ]
+        ]
+      ],
+      "ruleConclusions": {},
+      "nodeIdentity": {},
+      "units": {
+        "毫秒": "ms",
+        "微秒": "us",
+        "μs": "us",
+        "秒": "s"
+      },
+      "excludedValues": [
+        "",
+        "未知",
+        "不明确",
+        "待定",
+        "未提及",
+        "无",
+        "没有",
+        "未说明",
+        "null",
+        "None",
+        "N/A",
+        "无信息",
+        "未明确",
+        "尚未明确",
+        "未指定",
+        "未提供",
+        "未给出",
+        "略",
+        "无要求",
+        "发送方",
+        "接收方",
+        "端口",
+        "协议",
+        "待补充",
+        "待确认",
+        "待分配",
+        "未命名",
+        "某端口"
+      ],
+      "disjointEvidence": [],
+      "examples": [
+        {
+          "id": "storage-01",
+          "name": "接收并存储",
+          "text": "设备应以100ms（±2ms）为周期接收状态报文并存储状态记录。",
+          "context": {}
+        }
+      ],
+      "generation": {
+        "segments": [
+          "{hasTrigger}，",
+          "{hasSubject}应",
+          "以{hasPeriod}",
+          "（{hasTimeError}）",
+          {
+            "when": [
+              "hasPeriod"
+            ],
+            "text": "为周期"
+          },
+          "接收{receives}并",
+          "{operator}{stores}",
+          "。"
+        ],
+        "required": [
+          "hasSubject",
+          "operator",
+          "stores"
+        ]
+      },
+      "derivedFields": [
+        {
+          "id": "hasUnit",
+          "label": "单位",
+          "valueType": "Unit",
+          "path": [
+            "hasTrigger",
+            "hasPeriod",
+            "hasUnit"
+          ]
+        }
+      ]
     }
   ]
 }

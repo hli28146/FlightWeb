@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from hashlib import sha256
 
-from rdflib import OWL, RDF, RDFS, XSD, Graph, Literal, Namespace, URIRef
+from rdflib import OWL, RDF, RDFS, XSD, Graph, Literal, Namespace, URIRef, Variable
 
 from domain import SWRL, Domain, local_name
 from settings import ROOT, asset, template_with_options
@@ -198,8 +198,61 @@ def _formulas(graph, sources):
             if isinstance(rule, URIRef)
             else "SWRL-" + sha256(formula.encode()).hexdigest()[:8]
         )
-        rows.append({"id": key, "formula": formula, "source": sources[rule]})
-    return sorted(rows, key=lambda r: r["id"])
+        comments = [
+            value for value in graph.objects(rule, RDFS.comment)
+            if isinstance(value, Literal) and str(value).strip()
+        ]
+        preferred = [
+            value for value in comments
+            if (value.language or "").lower().split("-")[0] == "zh"
+        ] or [value for value in comments if not value.language] or comments
+        comment = "\n".join(sorted({str(value) for value in preferred}))
+        rows.append(({
+            "id": key, "formula": formula, "comment": comment, "source": sources[rule],
+            "iri": str(rule) if isinstance(rule, URIRef) else None,
+            "rejects": any(
+                graph.value(atom, SWRL.classPredicate) == OWL.Nothing
+                for atom in graph.items(graph.value(rule, SWRL.head))
+            ),
+        }, rule))
+    return sorted(rows, key=lambda entry: entry[0]["id"])
+
+
+def _body_pattern(ontology, rule):
+    """Translate the supported SWRL atoms into an explicit RDF graph pattern."""
+    triples = []
+    for atom in ontology.items(ontology.value(rule, SWRL.body)):
+        kind = ontology.value(atom, RDF.type)
+        first = ontology.value(atom, SWRL.argument1)
+        if kind == SWRL.ClassAtom:
+            predicate, second = RDF.type, ontology.value(atom, SWRL.classPredicate)
+        elif kind in {SWRL.IndividualPropertyAtom, SWRL.DatavaluedPropertyAtom}:
+            predicate = ontology.value(atom, SWRL.propertyPredicate)
+            second = ontology.value(atom, SWRL.argument2)
+        else:
+            return None
+        if first is None or predicate is None or second is None:
+            return None
+        triples.append(tuple(
+            Variable(str(term)) if (term, RDF.type, SWRL.Variable) in ontology else term
+            for term in (first, predicate, second)
+        ))
+    return triples
+
+
+def _matches_facts(facts, patterns, bindings):
+    if not patterns:
+        return True
+    pattern, *remaining = patterns
+    terms = tuple(bindings.get(term) if isinstance(term, Variable) else term for term in pattern)
+    for triple in facts.triples(terms):
+        updated = dict(bindings)
+        if all(
+            not isinstance(term, Variable) or updated.setdefault(term, value) == value
+            for term, value in zip(pattern, triple)
+        ) and _matches_facts(facts, remaining, updated):
+            return True
+    return False
 
 
 def add_compatibility(graph, ns, slots, evidence_properties):
@@ -212,7 +265,8 @@ def add_compatibility(graph, ns, slots, evidence_properties):
         for name in names:
             graph.add((ns[name], RDF.type, kind))
     for slot in slots:
-        graph.add((ns["slot_" + slot["id"]], RDF.type, ns.Slot))
+        if not slot.get("internal"):
+            graph.add((ns["slot_" + slot["id"]], RDF.type, ns.Slot))
     if not isinstance(evidence_properties, list):
         raise ValueError("workbenchEvidenceProperties 须为数据属性名称列表。")
     for name in evidence_properties:
@@ -254,12 +308,19 @@ class Snapshot(Domain):
     selection: dict
     revision: str
     swrl: tuple
+    swrl_bodies: tuple
     templates: tuple
     alternatives: dict
 
     def activate(self, template_id):
         domain = self.alternatives[template_id]
         return replace(self, TEMPLATE=domain.TEMPLATE, BUSINESS=domain.BUSINESS, ONTOLOGY=domain.ONTOLOGY)
+
+    def matched_swrl(self, facts):
+        return [
+            row for row, pattern in zip(self.swrl, self.swrl_bodies, strict=True)
+            if pattern and _matches_facts(facts, pattern, {})
+        ]
 
     def describe(self):
         def terms(kind):
@@ -374,7 +435,8 @@ def load(selection=None, *, validate_only=False):
         domain = alternatives[selected]
         return Snapshot(
             domain.TEMPLATE, domain.BUSINESS, domain.ONTOLOGY, chosen,
-            digest.hexdigest()[:16], formulas,
+            digest.hexdigest()[:16], tuple(row for row, _ in formulas),
+            tuple(_body_pattern(graph, rule) for _, rule in formulas),
             tuple(catalog_entries), alternatives,
         )
     except KnowledgeError:

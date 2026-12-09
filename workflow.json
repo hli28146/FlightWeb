@@ -1,27 +1,29 @@
 {
-  "name": "航电发送需求审查",
+  "name": "航电需求审查",
   "nodes": [
-    { "id": "load", "label": "加载审查配置", "after": [] },
+    { "id": "load", "label": "准备审查", "after": [] },
     {
       "id": "extract",
       "label": "抽取需求要素",
       "after": ["load"],
       "agent": "extractor"
     },
-    { "id": "instance", "label": "构建本体实例", "after": ["extract"] },
+    { "id": "confirm", "label": "确认需求要素", "after": ["extract"] },
+    { "id": "instance", "label": "整理需求要素", "after": ["confirm"] },
     {
       "id": "review",
       "label": "检查业务规则",
       "after": ["instance"],
       "agent": "reviewer"
     },
-    { "id": "infer", "label": "OWL / SWRL 推理", "after": ["instance"] },
+    { "id": "infer", "label": "检查本体一致性", "after": ["instance"] },
     {
       "id": "report",
       "label": "生成审查建议",
       "after": ["review", "infer"],
       "agent": "advisor"
-    }
+    },
+    { "id": "generate", "label": "生成模板化需求", "after": ["report"] }
   ],
   "agents": [
     {

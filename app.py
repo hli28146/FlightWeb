@@ -19,6 +19,7 @@ app = Flask(__name__, static_folder=None)
 app.config.update(MAX_CONTENT_LENGTH=24_000)
 app.json.ensure_ascii = False
 runs = OrderedDict()
+pending_reviews = OrderedDict()
 cache_lock = Lock()
 analysis_capacity = BoundedSemaphore(1)
 
@@ -199,6 +200,10 @@ def context_from(raw):
             raise ValueError("未知的上下文选项：" + k)
         if v:
             ctx[k] = v
+    if "requirementLevel" in raw:
+        if not isinstance(raw["requirementLevel"], str):
+            raise ValueError("需求层级应为 OWL 类名。")
+        ctx["requirementLevel"] = raw["requirementLevel"]
     if not isinstance(raw.get("complete", False), bool):
         raise ValueError("complete 须为布尔值。")
     ctx["complete"] = raw.get("complete", False)
@@ -247,9 +252,16 @@ def save_export(key, content, sentence, selection, revision, workflow_revision):
             runs.popitem(last=False)
 
 
-def events(text, ctx, options):
+def events(text=None, ctx=None, options=None, *, flow=None, confirmed=None):
     try:
-        yield from ReviewFlow(options, infer, save_export).stream(text, ctx)
+        flow = flow or ReviewFlow(options, infer, save_export)
+        for item in flow.stream(text, ctx, confirmed=confirmed):
+            if item["type"] == "field_review":
+                with cache_lock:
+                    pending_reviews[flow.id] = flow
+                    while len(pending_reviews) > 16:
+                        pending_reviews.popitem(last=False)
+            yield item
     except (WorkflowError, knowledge_store.KnowledgeError) as exc:
         yield {
             "type": "error",
@@ -287,6 +299,48 @@ def analyze(text, ctx):
             return item["result"]
 
 
+def stream_response(items):
+    response = Response(
+        (json.dumps(item, ensure_ascii=False) + "\n" for item in items),
+        content_type="application/x-ndjson; charset=utf-8",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
+    response.call_on_close(analysis_capacity.release)
+    return response
+
+
+@app.post("/api/analyze/confirm/<key>")
+def confirm_analysis(key):
+    payload = request.get_json()
+    if not isinstance(payload, dict):
+        return error("INPUT", "请提交已核对的需求要素。", 400)
+    if not analysis_capacity.acquire(blocking=False):
+        return error("BUSY", "本机正在分析另一条需求，请稍后重试。", 429)
+    streaming = False
+    try:
+        with cache_lock:
+            flow = pending_reviews.get(key)
+        if flow is None:
+            return error("EXPIRED", "这次核对已结束或过期，请重新提交原句。", 404)
+        try:
+            confirmed = flow.prepare_confirmation(
+                payload.get("fields", {}), payload.get("requirementLevel"), payload.get("fieldTypes", {}),
+            )
+            kb = knowledge_store.load(flow.kb.selection)
+            if kb.revision != flow.kb.revision or read_workflow()["revision"] != flow.cfg["revision"]:
+                return error("CONFIG", "审查配置已更新，请重新提交原句。", 409)
+        except (ValueError, WorkflowError) as exc:
+            return error("INPUT", str(exc), 422)
+        with cache_lock:
+            pending_reviews.pop(key)
+        response = stream_response(events(flow=flow, confirmed=confirmed))
+        streaming = True
+        return response
+    finally:
+        if not streaming:
+            analysis_capacity.release()
+
+
 @app.post("/api/analyze")
 @app.post("/api/analyze/stream")
 def run():
@@ -306,22 +360,12 @@ def run():
         return error("INPUT", "未知的运行模式。", 400)
     options = {k: payload.get(k) for k in ("selection", "revision", "workflowRevision")}
     options["mode"] = mode
+    options["interactive"] = streaming and payload.get("interactive") is True
     if not analysis_capacity.acquire(blocking=False):
         return error("BUSY", "本机正在分析另一条需求，请稍后重试。", 429)
 
-    # 每次读取一行完整事件。流关闭、请求失败或正常结束时均释放唯一的分析名额。
-    def stream():
-        for item in events(text.strip(), ctx, options):
-            yield json.dumps(item, ensure_ascii=False) + "\n"
-
     if streaming:
-        response = Response(
-            stream(),
-            content_type="application/x-ndjson; charset=utf-8",
-            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
-        )
-        response.call_on_close(analysis_capacity.release)
-        return response
+        return stream_response(events(text.strip(), ctx, options))
     try:
         for item in events(text.strip(), ctx, options):
             if item["type"] == "result":

@@ -116,23 +116,25 @@ function panel(open) {
 $("closePanel").onclick = $("veil").onclick = () => panel(false);
 $("openPanel").onclick = () => panel(true);
 const mobileHistory = matchMedia("(max-width: 720px)");
+let desktopHistoryOpen = true;
 function showHistory(open, restoreFocus = false) {
-  const visible = open && mobileHistory.matches;
-  document.body.classList.toggle("history-open", visible);
-  $("openHistory").setAttribute("aria-expanded", String(visible));
-  $("historyVeil").hidden = !visible;
-  $("chatSidebar").inert = mobileHistory.matches && !visible;
-  $("main").inert = visible;
-  if (visible) $("closeHistory").focus();
-  else if (restoreFocus) $("openHistory").focus();
+  const onMobile = mobileHistory.matches;
+  if (!onMobile) desktopHistoryOpen = open;
+  const overlay = onMobile && open;
+  document.body.classList.toggle("history-open", open);
+  $("openHistory").setAttribute("aria-expanded", String(open));
+  $("historyVeil").hidden = !overlay;
+  $("chatSidebar").inert = !open;
+  $("main").inert = overlay;
+  if (restoreFocus) $(open ? "closeHistory" : "openHistory").focus();
 }
-$("openHistory").onclick = () => showHistory(true);
+$("openHistory").onclick = () => showHistory(true, true);
 $("closeHistory").onclick = $("historyVeil").onclick = () => showHistory(false, true);
-mobileHistory.addEventListener("change", () => showHistory(false));
-showHistory(false);
+mobileHistory.addEventListener("change", () => showHistory(!mobileHistory.matches && desktopHistoryOpen));
+showHistory(!mobileHistory.matches);
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || $("dialog").open) return;
-  if (document.body.classList.contains("history-open")) showHistory(false, true);
+  if (mobileHistory.matches && document.body.classList.contains("history-open")) showHistory(false, true);
   else if (document.body.classList.contains("showSide")) panel(false);
 });
 let meta = null,
@@ -150,6 +152,7 @@ const statuses = {
   error: "出错",
   skipped: "已跳过",
   waiting: "等待中",
+  confirming: "待你确认",
 };
 function feedback(message, error = false) {
   $("feedback").textContent = message;
@@ -221,45 +224,7 @@ function showExamples() {
 function updatePanel() {
   if (!meta || !debugView) return;
   const wf = meta.workflow;
-  const count = wf.nodes.filter((n) => stages[n.id]?.status === "done").length;
-  const skipped = Object.values(stages).filter(
-    (s) => s.status === "skipped",
-  ).length;
-  $("progress").textContent = skipped
-    ? count + " 已完成 · " + skipped + " 已跳过"
-    : Object.keys(stages).length
-      ? count + " / " + wf.nodes.length + " 已完成"
-      : "等待审查";
-  $("tracker").replaceChildren();
-  for (const n of wf.nodes) {
-    const current = stages[n.id] || { status: "waiting" };
-    const row = el("div", undefined, "stage " + current.status);
-    row.dataset.node = n.id;
-    const dot = el("span", undefined, "dot");
-    if (["done", "error"].includes(current.status))
-      dot.append(icon(current.status === "done" ? "check" : "close"));
-    row.append(dot, el("span", n.label));
-    if (
-      n.after.length &&
-      wf.nodes.some(
-        (other) => other !== n && other.after.join() === n.after.join(),
-      )
-    )
-      row.append(el("span", "并行", "parallel"));
-    row.append(
-      el(
-        "em",
-        current.status === "error"
-          ? "出错"
-          : current.elapsed != null
-            ? current.elapsed + " s"
-            : current.status === "waiting"
-              ? ""
-              : statuses[current.status],
-      ),
-    );
-    $("tracker").append(row);
-  }
+
   const expanded = new Set(
     [...$("agents").querySelectorAll("details[open]")].map(
       (n) => n.dataset.agent,
@@ -350,20 +315,291 @@ function mount(turn) {
   const msg = el("div", turn.text, "question"),
     answer = el("div", undefined, "answer");
   const area = el("div", undefined, "answerArea");
-  area.setAttribute("aria-live", "polite");
+  const progress = el("details", undefined, "turn-flow");
+  progress.append(el("summary", "审查过程"), el("ol"));
+  const content = el("div");
+  content.setAttribute("aria-live", "polite");
+  area.append(progress, content);
   answer.append(el("i", undefined, "brandmark"), area);
   $("thread").append(msg, answer);
-  if (turn.result || turn.error) finishTurn(turn, area);
-  return area;
+  if (turn.result || turn.error) finishTurn(turn, content);
+  if (turn.fieldReview) {
+    turn.artifacts ??= window.renderAnalysisArtifacts(turn.fieldReview);
+    renderFieldReview(turn, content);
+  }
+  renderTurnFlow(turn, progress);
+  return content;
+}
+
+function workflowSteps(nodes) {
+  const checks = nodes.filter(node => ["review", "infer"].includes(node.id));
+  return nodes.flatMap(node => {
+    if (node === checks[0]) return [{ id: "validation", label: "需求校验", nodes: checks }];
+    return checks.includes(node) ? [] : [{ ...node, nodes: [node] }];
+  });
+}
+
+function stepStatus(step, timing) {
+  const states = step.nodes.map(node => timing[node.id]?.status || "waiting");
+  if (states.includes("running")) return "running";
+  if (states.includes("error")) return "error";
+  if (states.every(status => status === "done")) return "done";
+  if (states.every(status => status === "skipped")) return "skipped";
+  if (states.includes("confirming")) return "confirming";
+  return "waiting";
+}
+
+function stepDuration(step, timing, now) {
+  const events = step.nodes.map(node => timing[node.id]).filter(event => event?.startedAt != null);
+  if (!events.length) return null;
+  if (step.nodes.length === 1 && Number.isFinite(events[0].elapsed)) return events[0].elapsed;
+  const start = Math.min(...events.map(event => event.startedAt));
+  const end = Math.max(...events.map(event => event.endedAt ?? now));
+  return Math.max((end - start) / 1000, ...events.map(event => event.elapsed ?? 0));
+}
+
+function visitedSteps(turn) {
+  return turn.steps.filter(step => step.nodes.some(node =>
+    turn.timing[node.id] && turn.timing[node.id].status !== "skipped"
+  ));
+}
+
+function updateTurnTiming(turn, progress) {
+  const now = performance.now();
+  const steps = visitedSteps(turn);
+  const done = steps.filter(step => stepStatus(step, turn.timing) === "done").length;
+  const running = steps.find(step => stepStatus(step, turn.timing) === "running");
+  const state = turn.timing.confirm?.status === "confirming"
+    ? "待确认需求要素" : running ? running.label + "中" : done + " 步已完成";
+  const seconds = turn.result?.elapsed ?? (turn.activeMs + (turn.activeSince == null ? 0 : now - turn.activeSince)) / 1000;
+  progress.firstElementChild.textContent = "审查过程 · " + state + " · " + seconds.toFixed(1) + " 秒";
+  const clocks = progress.querySelectorAll(".step-clock");
+  steps.forEach((step, index) => {
+    const status = stepStatus(step, turn.timing);
+    const duration = stepDuration(step, turn.timing, now);
+    const label = status === "skipped" && step.id === "generate" ? "未生成" : statuses[status];
+    clocks[index].textContent = duration == null || ["waiting", "confirming", "skipped"].includes(status)
+      ? label : (status === "done" ? "" : label + " · ") + duration.toFixed(2) + " 秒";
+  });
+}
+
+function renderTurnFlow(turn, progress) {
+  const list = progress.querySelector(":scope > ol");
+  list.replaceChildren(...visitedSteps(turn).map(step => {
+    const status = stepStatus(step, turn.timing);
+    const item = el("li", undefined, "turn-flow-step");
+    item.dataset.step = step.id;
+    const row = el("div", undefined, "stage " + status);
+    const dot = el("span", undefined, "dot");
+    dot.setAttribute("aria-hidden", "true");
+    if (status === "done" || status === "error")
+      dot.append(icon(status === "done" ? "check" : "close"));
+    row.append(dot, el("span", step.label), el("em", undefined, "step-clock"));
+    item.append(row);
+    const outputs = turn.artifacts?.[step.id] || [];
+    const agents = step.nodes.map(node => node.agent).filter(Boolean);
+    const tools = debugView && turn.events.filter(event =>
+      event.type === "tool" && agents.includes(event.agent) && event.status === "done"
+    );
+    if (outputs.length || tools?.length) {
+      const content = el("div", undefined, "analysis-result step-artifacts");
+      content.append(...outputs);
+      if (tools?.length) {
+        const log = el("details", undefined, "turn-flow-tools");
+        log.append(el("summary", "执行明细"));
+        for (const tool of tools) log.append(paragraph(turn.labels[tool.tool] + " · " + tool.detail));
+        content.append(log);
+      }
+      item.append(content);
+    }
+    return item;
+  }));
+  updateTurnTiming(turn, progress);
+}
+
+function recordStep(turn, event) {
+  if (event.type !== "node") return;
+  const now = performance.now();
+  const previous = turn.timing[event.node];
+  turn.timing[event.node] = {
+    ...event,
+    startedAt: event.status === "running" ? now : previous?.startedAt,
+    endedAt: event.status === "running" ? null : now,
+  };
+}
+
+function renderFieldReview(turn, content, { open = false } = {}) {
+  const review = turn.fieldReview;
+  const edits = turn.fieldEdits;
+  const typeEdits = (turn.fieldTypeEdits ??= {});
+  let levelPicker;
+  const title = "确认需求要素";
+  const modal = el("dialog", undefined, "field-review-dialog");
+  modal.setAttribute("aria-label", title);
+  const form = el("form", undefined, "field-review");
+  const heading = el("h3", title);
+  heading.tabIndex = -1;
+  heading.setAttribute("autofocus", "");
+  const header = el("header", undefined, "field-review-header");
+  const close = button("", () => modal.close(), "field-review-close");
+  close.append(icon("close"));
+  close.setAttribute("aria-label", "稍后确认");
+  close.title = "稍后确认";
+  header.append(heading, close);
+  const fields = el("div", undefined, "field-review-body");
+  form.append(header, fields);
+  const source = el("div", undefined, "field-review-source");
+  source.append(el("span", "原文"), el("p", review.text));
+  fields.append(source);
+  const requirement = el("div", undefined, "requirement-review");
+  requirement.append(el("span", review.requirement?.type.label || review.templateLabel, "field-review-kind"));
+  fields.append(requirement);
+  const columns = el("div", undefined, "field-review-columns");
+  const inputs = el("div", undefined, "field-review-inputs field-review-main");
+  inputs.append(el("h4", "需求要素"));
+  columns.append(inputs);
+  if (review.requirement) {
+    const { level, levels } = review.requirement;
+    levelPicker = optionSelect(
+      [["", "请选择需求层级"], ...levels.map(item => [item.id, item.label])],
+      turn.requirementLevel ?? level?.id ?? "",
+    );
+    levelPicker.addEventListener("change", () => { turn.requirementLevel = levelPicker.value; });
+    requirement.append(labelled("需求层级（必填）", levelPicker));
+  }
+  const groups = new Map();
+  const ownerGroups = new Map(review.fields
+    .filter(field => field.group && ["samples", "sendsTo"].includes(field.path?.[0]))
+    .map(field => [field.path[0], field.group]));
+  const shortTypes = new Set(["Period", "TimeError", "SamplingAccuracy", "ResponseTime",
+    "Tolerance", "ResultDeviation", "TimeQuantity", "QuantityTolerance", "Integer",
+    "Port", "Protocol", "Unit"]);
+  for (const field of review.fields) {
+    if (field.valueChoices) {
+      const value = edits[field.id] ?? field.evidence?.text ?? "";
+      const selected = field.valueChoices.find(choice => [choice, choice + "级", choice + "层"].includes(value));
+      levelPicker = optionSelect(
+        [["", "请选择需求层级"], ...field.valueChoices.map(choice => [choice, choice + "级"])],
+        selected ?? "",
+      );
+      levelPicker.addEventListener("change", () => { edits[field.id] = levelPicker.value; });
+      requirement.append(labelled("需求层级（必填）", levelPicker));
+      continue;
+    }
+    const input = el("input");
+    input.maxLength = 180;
+    input.value = edits[field.id] ?? field.evidence?.text ?? "";
+    input.placeholder = "未填写";
+    const label = labelled(field.label, input);
+    const value = field.evidence;
+    const cell = el("div", undefined, "field-review-cell");
+    if (shortTypes.has(field.type)) cell.classList.add("short-value");
+    cell.append(label);
+    const choices = field.typeChoices;
+    if (choices?.length) {
+      const initialType = () => input.value.trim() === value?.text ? field.suggestedType || "" : "";
+      const picker = optionSelect(
+        [["", "请选择类型"], ...choices.map(option => [
+          option.id, option.depth ? "　".repeat(option.depth) + "↳ " + option.label : option.label,
+        ])],
+        typeEdits[field.id] ?? initialType(),
+      );
+      picker.options[0].disabled = true;
+      picker.options[0].hidden = true;
+      picker.setAttribute("aria-label", field.label + "类型");
+      picker.title = field.label + "类型";
+      const updatePicker = () => {
+        picker.disabled = !input.value.trim();
+        picker.options[0].text = picker.disabled ? "请先填写取值" : "请选择类型";
+      };
+      updatePicker();
+      picker.addEventListener("change", () => { typeEdits[field.id] = picker.value; });
+      input.addEventListener("input", () => {
+        picker.value = initialType();
+        delete typeEdits[field.id];
+        updatePicker();
+      });
+      cell.classList.add("has-type");
+      cell.append(picker);
+    }
+    if (value) {
+      const original = "原文「" + value.text + "」";
+      input.title = original;
+      const evidence = el("small", original, "field-review-evidence");
+      const showEvidence = () => { evidence.hidden = input.value === value.text; };
+      showEvidence();
+      input.addEventListener("input", showEvidence);
+      cell.append(evidence);
+    }
+    input.addEventListener("input", () => { edits[field.id] = input.value; });
+    const groupName = field.group || ownerGroups.get(field.id);
+    if (groupName) {
+      if (!groups.has(groupName)) {
+        const group = el("fieldset", undefined, "field-review-inputs");
+        group.append(el("legend", groupName));
+        groups.set(groupName, group);
+      }
+      groups.get(groupName).append(cell);
+    } else inputs.append(cell);
+  }
+  if (groups.size) {
+    const grouped = el("div", undefined, "field-review-groups");
+    grouped.append(...groups.values());
+    columns.append(grouped);
+  } else columns.classList.add("without-groups");
+  const footer = el("div", undefined, "field-review-actions");
+  const message = el("p", undefined, "error");
+  message.setAttribute("role", "status");
+  const apply = el("button", "确认并继续检查", "primary");
+  apply.type = "submit";
+  if (levelPicker) {
+    levelPicker.required = true;
+    const requireLevel = () => { apply.disabled = !levelPicker.value; };
+    levelPicker.addEventListener("change", requireLevel);
+    requireLevel();
+  }
+  footer.append(
+    button("修改原句", () => {
+      modal.close();
+      draft(turn.text, turn.context);
+    }, "link"),
+    apply,
+  );
+  fields.append(columns);
+  form.append(message, footer);
+  modal.append(form);
+  modal.addEventListener("cancel", event => {
+    if (busy) event.preventDefault();
+  });
+  const entry = el("div", undefined, "field-review-prompt");
+  const reopen = button(title, () => modal.showModal(), "primary");
+  reopen.setAttribute("aria-haspopup", "dialog");
+  entry.append(el("span", "确认后继续检查"), reopen);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (busy || loading || apply.disabled) return;
+    const payload = {
+      fields: edits,
+      fieldTypes: typeEdits,
+    };
+    if (review.requirement) payload.requirementLevel = levelPicker.value;
+    await runTurn(turn, content, review.confirmUrl, payload);
+  };
+  content.replaceChildren(entry, modal);
+  if (open) {
+    reopen.focus({ preventScroll: true });
+    modal.showModal();
+  }
 }
 function finishTurn(turn, area) {
   area.replaceChildren();
+  const progress = area.previousElementSibling;
   if (turn.result) {
+    turn.artifacts = window.renderAnalysisArtifacts(turn.result);
     area.append(
       window.renderAnalysis(
         turn.result,
         () => reviseTurn(turn),
-        () => reviseTurn(turn, true),
         async templateId => {
           const ok = await loadMeta({ ...turn.result.selection, templateId }, "已选择模板，请重新提交。");
           if (ok) draft(turn.text, turn.context);
@@ -377,7 +613,7 @@ function finishTurn(turn, area) {
     );
   }
   if (debugView && turn.events?.length)
-    area.append(button("查看本轮执行记录", () => showEvents(turn), "logline"));
+    progress.append(button("查看本轮执行记录", () => showEvents(turn), "logline"));
 }
 function showEvents(turn) {
   const rows = [];
@@ -431,7 +667,7 @@ function showEvents(turn) {
 }
 function changeChat(next) {
   if (busy || loading) return;
-  showHistory(false);
+  if (mobileHistory.matches) showHistory(false);
   if (conversation === next) {
     $("sentence").focus();
     return;
@@ -468,7 +704,7 @@ function renderHistory() {
     return item;
   }));
 }
-async function reviseTurn(turn, openContext = false) {
+async function reviseTurn(turn) {
   if (busy || loading) return;
   const selection = turn.result.selection;
   if (selection && JSON.stringify(selection) !== JSON.stringify(meta.knowledge.selection)) {
@@ -476,7 +712,6 @@ async function reviseTurn(turn, openContext = false) {
     if (!ok) return;
   }
   draft(turn.text, turn.context);
-  if (openContext) showContext(turn.result.templateId);
 }
 
 $("context").onclick = () => showContext(meta?.knowledge.template.id);
@@ -522,7 +757,7 @@ function showContext(templateId) {
   ];
   if (templateId === "T_Sampling") {
     fields.push(
-      ["followupFor", "采样对象原文"],
+      ["followupFor", "采样数据原文"],
       ["followupSource", "后续处理需求编号"],
       ["followupDefinition", "后续处理或状态位更新说明"],
     );
@@ -627,6 +862,78 @@ async function* readEvents(response) {
     reader.releaseLock();
   }
 }
+async function runTurn(turn, area, path, payload) {
+  busy = true;
+  updateControls();
+  const progress = area.previousElementSibling;
+  turn.activeSince = performance.now();
+  const timer = setInterval(() => updateTurnTiming(turn, progress), 100);
+  const current = el("p", "正在处理…", "working");
+  const reviewModal = area.querySelector(".field-review-dialog");
+  const reviewForm = reviewModal?.querySelector("form");
+  const enabledControls = reviewForm ? [...reviewForm.elements].filter(control => !control.disabled) : [];
+  if (reviewForm) {
+    for (const control of enabledControls) control.disabled = true;
+    reviewForm.querySelector(".error").textContent = "";
+  } else area.replaceChildren(current);
+  let accepted = false;
+  try {
+    const response = await request(path, payload);
+    accepted = true;
+    turn.fieldReview = null;
+    reviewModal?.close();
+    area.replaceChildren(current);
+    for await (const event of readEvents(response)) {
+      if (event.type === "error") throw Error(event.error.message);
+      if (event.type === "result") turn.result = event.result;
+      else if (event.type === "field_review") turn.fieldReview = event;
+      else {
+        turn.events.push(event);
+        recordStep(turn, event);
+        handleProgress(event);
+        if (event.type === "node" && event.status === "running")
+          current.textContent = (["review", "infer"].includes(event.node)
+            ? "需求校验" : turn.labels[event.node] || "正在处理") + "…";
+        renderTurnFlow(turn, progress);
+      }
+    }
+    if (!turn.fieldReview && !turn.result) throw Error("连接中断，请重试。");
+    if (turn.fieldReview) {
+      turn.artifacts = window.renderAnalysisArtifacts(turn.fieldReview);
+      renderFieldReview(turn, area, { open: true });
+    } else {
+      finishTurn(turn, area);
+    }
+  } catch (err) {
+    if (!accepted && reviewForm) {
+      const message = reviewForm.querySelector(".error");
+      message.textContent = err.message;
+      for (const control of enabledControls) control.disabled = false;
+    } else {
+      turn.error = debugView ? err.message : "这次检查未能完成，请重新提交。";
+      const latest = new Map(turn.events.filter(e => e.type === "node").map(e => [e.node, e]));
+      for (const node of latest.values()) {
+        if (node.status !== "running" && node.status !== "confirming") continue;
+        const failed = { ...node, status: "error" };
+        turn.events.push(failed);
+        recordStep(turn, failed);
+        handleProgress(failed);
+      }
+      finishTurn(turn, area);
+    }
+  } finally {
+    clearInterval(timer);
+    turn.activeMs += performance.now() - turn.activeSince;
+    turn.activeSince = null;
+    renderTurnFlow(turn, progress);
+    busy = false;
+    updateControls();
+    const workspace = $("workspace");
+    workspace.scrollTop += (turn.fieldReview ? area : progress).getBoundingClientRect().top -
+      workspace.getBoundingClientRect().top - 24;
+  }
+}
+
 $("composer").onsubmit = async (event) => {
   event.preventDefault();
   if (!meta || busy || loading) return;
@@ -641,90 +948,33 @@ $("composer").onsubmit = async (event) => {
     text,
     context: { ...context },
     events: [],
+    fieldEdits: {},
+    steps: workflowSteps(wf.nodes),
+    timing: {},
+    activeMs: 0,
+    activeSince: null,
     labels: { ...wf.tools },
   };
   for (const n of wf.nodes) turn.labels[n.id] = n.label;
   for (const a of wf.agents) turn.labels[a.id] = a.name;
-  busy = true;
   conversation.push(turn);
   renderHistory();
-  updateControls();
   resetStages();
   feedback("");
   chatMode(true);
   $("sentence").value = "";
   resize();
-  const area = mount(turn),
-    line = el("div", undefined, "working"),
-    current = el("span", "正在准备检查…"),
-    clock = el("small");
-  line.append(current, clock);
-  area.append(line);
+  const area = mount(turn);
   $("workspace").scrollTop = $("workspace").scrollHeight;
-  const start = Date.now(),
-    timer = setInterval(() => {
-      clock.textContent = Math.floor((Date.now() - start) / 1000) + " 秒";
-    }, 1000);
-  try {
-    const res = await request("/api/analyze/stream", {
-      text,
-      context: turn.context,
-      mode: $("mode").value,
-      selection: meta.knowledge.selection,
-      revision: meta.knowledge.revision,
-      workflowRevision: wf.revision,
-    });
-    for await (const e of readEvents(res)) {
-      if (e.type === "error") {
-        const label =
-          {
-            CONFIG: "配置有误",
-            PLANNING_FAILED: "规划失败",
-            EXTRACTION_FAILED: "抽取失败",
-            PROCESSING_FAILED: "处理失败",
-          }[e.error.type] || "审查中断";
-        throw Error(debugView ? label + " · " + e.error.message :
-          "这次检查未能完成，请重新提交。");
-      }
-      if (e.type === "result") {
-        turn.result = e.result;
-        continue;
-      }
-      turn.events.push(e);
-      handleProgress(e);
-      const active = wf.nodes
-        .filter((n) => stages[n.id]?.status === "running")
-        .map((n) => n.label);
-      if (debugView && active.length) current.textContent = active.join("、") + "…";
-      if (!debugView && e.type === "node" && e.status === "running") {
-        const messages = {
-          extract: "正在识别需求内容…",
-          review: "正在检查需要补充的信息…",
-          infer: "正在检查需求是否一致…",
-          report: "正在整理检查建议…",
-        };
-        if (messages[e.node]) current.textContent = messages[e.node];
-      }
-      if (debugView && e.type === "tool" && e.status === "running")
-        current.textContent =
-          turn.labels[e.agent] + " · " + turn.labels[e.tool] + "…";
-    }
-    if (!turn.result) throw Error("连接中断，请重试。");
-  } catch (err) {
-    turn.error = debugView ? err.message : "这次检查未能完成，请重新提交。";
-    for (const n of Object.values(stages))
-      if (n.status === "running") n.status = "error";
-    updatePanel();
-  } finally {
-    clearInterval(timer);
-    busy = false;
-    updateControls();
-    finishTurn(turn, area);
-    $("workspace").scrollTop +=
-      area.getBoundingClientRect().top -
-      $("workspace").getBoundingClientRect().top -
-      42;
-  }
+  await runTurn(turn, area, "/api/analyze/stream", {
+    text,
+    context: turn.context,
+    mode: $("mode").value,
+    selection: meta.knowledge.selection,
+    revision: meta.knowledge.revision,
+    workflowRevision: wf.revision,
+    interactive: true,
+  });
 };
 $("sentence").onkeydown = (event) => {
   if (event.key === "Enter" && !event.isComposing && !event.shiftKey) {

@@ -94,6 +94,7 @@ function renderKnowledge() {
           ...kb.swrl.flatMap((r) => [
             el("h3", r.id + " · " + r.source),
             el("pre", r.formula),
+            ...(r.comment ? [paragraph(r.comment)] : []),
           ]),
         );
       },
@@ -122,7 +123,7 @@ function renderKnowledge() {
     [
       "template",
       templateName,
-      kb.template.slots.length + " 个字段",
+      kb.template.slots.filter(slot => !slot.internal).length + " 个字段",
       () => {
         const t = kb.template;
         dialog(
@@ -135,7 +136,7 @@ function renderKnowledge() {
           el("h3", "触发场景"),
           ...t.triggerVariants.map((v) => paragraph(v.id + "　" + v.surface)),
           el("h3", "字段定义"),
-          ...t.slots.map((s) =>
+          ...t.slots.filter(slot => !slot.internal).map((s) =>
             details(
               s.label + " · " + s.valueType,
               paragraph(s.definition),

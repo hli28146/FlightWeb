@@ -14,6 +14,14 @@ from rdflib.namespace import split_uri
 from rdflib.plugins.sparql import prepareQuery
 
 SWRL = Namespace("http://www.w3.org/2003/11/swrl#")
+LEVELS = {
+    "SystemRequirement": "System",
+    "DeviceRequirement": "Device",
+    "SoftwareRequirement": "Software",
+    "SoftwareHighLevelRequirement": "Software",
+    "SoftwareLowLevelRequirement": "Software",
+    "HardwareRequirement": "Hardware",
+}
 _PARSE_LOCK = RLock()
 
 
@@ -107,6 +115,82 @@ class Domain:
         )
 
     @cached_property
+    def level_choices(self):
+        if not self.TEMPLATE.get("owlFieldModel"):
+            return []
+        return [
+            {"id": key, "label": self.owl_label(self.NS[key])}
+            for key in LEVELS
+            if (self.NS[key], RDF.type, OWL.Class) in self.ONTOLOGY
+        ]
+
+    def owl_label(self, iri):
+        return str(next(
+            (label for label in self.ONTOLOGY.objects(iri, RDFS.label) if label.language == "zh"),
+            local_name(iri),
+        ))
+
+    @cached_property
+    def field_type_choices(self):
+        choices = {}
+        for slot in self.SLOTS:
+            if slot.get("internal"):
+                continue
+            parents = [(self.NS[slot["valueType"]], 0)]
+            seen = set()
+            options = []
+            while parents:
+                term, depth = parents.pop()
+                if term in seen:
+                    continue
+                seen.add(term)
+                options.append({"id": local_name(term), "label": self.owl_label(term), "depth": depth})
+                children = sorted(
+                    child for child in self.ONTOLOGY.subjects(RDFS.subClassOf, term)
+                    if isinstance(child, URIRef) and child != OWL.Nothing
+                    and (child, RDF.type, OWL.Class) in self.ONTOLOGY
+                    and child == self.NS[local_name(child)]
+                )
+                parents.extend((child, depth + 1) for child in reversed(children))
+            if len(options) > 1:
+                choices[slot["id"]] = options
+        return choices
+
+    def field_nodes(self, graph, req, slot):
+        nodes = {req}
+        for name in slot.get("path") or [slot["id"]]:
+            nodes = {
+                obj for node in nodes for obj in graph.objects(node, self.NS[name])
+                if isinstance(obj, URIRef)
+            }
+        kinds = {self.NS[option["id"]] for option in self.field_type_choices.get(slot["id"], [])}
+        if kinds:
+            nodes = {node for node in nodes if any(kind in kinds for kind in graph.objects(node, RDF.type))}
+        return nodes
+
+    def requirement_level(self, text, spans):
+        if not self.level_choices:
+            return ""
+        for choice in sorted(self.level_choices, key=lambda item: -len(item["label"])):
+            label = re.escape(choice["label"])
+            short = re.escape(choice["label"].removesuffix("需求"))
+            if re.match(rf"^(?:{label}|{short}级(?:需求)?)\s*[：:，,]", text):
+                return choice["id"]
+        subject = spans.get("hasSubject", {}).get("text")
+        return next(
+            (key for key, kind in LEVELS.items() if self.owl_label(self.NS[kind]) == subject),
+            "",
+        )
+
+    def field_group(self, field):
+        path = field.get("path", [])
+        if len(path) < 2:
+            return ""
+        if path[0] == "hasTrigger":
+            return self.owl_label(self.NS.TimeTrigger)
+        return next((slot["label"] for slot in self.SLOTS if slot["id"] == path[0]), "")
+
+    @cached_property
     def VOCAB(self):
         vocab = {}
         for slot in self.SLOTS:
@@ -123,7 +207,7 @@ class Domain:
                 "type": local_name(prop_range) if prop_range else slot["valueType"],
                 "说明": slot["definition"],
             }
-            if (self.NS["slot_" + key], RDF.type, self.NS.Slot) not in self.ONTOLOGY:
+            if not slot.get("internal") and (self.NS["slot_" + key], RDF.type, self.NS.Slot) not in self.ONTOLOGY:
                 raise ValueError("请先在本体声明模板槽位 slot_" + key)
             for pattern in slot.get("patterns", []):
                 if "v" not in re.compile(pattern).groupindex:
@@ -146,6 +230,12 @@ class Domain:
             if rid in ids:
                 raise ValueError(f"业务规则编号重复 {rid}")
             ids.add(rid)
+            overlaps = row.get("overlaps", {})
+            if not isinstance(overlaps, dict) or not all(
+                isinstance(message, str) and message.strip()
+                for message in overlaps.values()
+            ):
+                raise ValueError(f"规则 {rid} 的重合判定须使用本体规则标识和问题说明。")
             unknown = set(row["slots"]) - self.VOCAB.keys()
             if unknown:
                 raise ValueError(
@@ -225,7 +315,31 @@ class Domain:
                     )
                 ):
                     raise ValueError("rdfPlan 使用了未声明的本体属性 " + predicate)
-        if not self.CHECKS:
+        if self.TEMPLATE.get("owlFieldModel"):
+            for slot in (*self.SLOTS, *self.TEMPLATE.get("derivedFields", [])):
+                if slot.get("internal"):
+                    continue
+                path = slot.get("path")
+                if not isinstance(path, list) or not path or path[-1] != slot["id"]:
+                    raise ValueError(f"字段 {slot['id']} 缺少 OWL 属性路径。")
+                domain = self.NS[self.requirement_class]
+                for name in path:
+                    prop = self.NS[name]
+                    parent = self.ONTOLOGY.value(prop, RDFS.domain)
+                    if (
+                        (prop, RDF.type, OWL.ObjectProperty) not in self.ONTOLOGY
+                        or domain is None or parent is None
+                        or (
+                            parent not in self.ONTOLOGY.transitive_objects(domain, RDFS.subClassOf)
+                            and domain not in self.ONTOLOGY.transitive_objects(parent, RDFS.subClassOf)
+                        )
+                    ):
+                        raise ValueError(f"字段 {slot['id']} 的属性路径与 OWL 不兼容。")
+                    domain = self.ONTOLOGY.value(prop, RDFS.range)
+                kind = self.NS[slot["valueType"]]
+                if domain not in self.ONTOLOGY.transitive_objects(kind, RDFS.subClassOf):
+                    raise ValueError(f"字段 {slot['id']} 的类型和 OWL 值域不兼容。")
+        if not self.CHECKS and self.requirement_class not in self.BUSINESS.get("ruleSets", {}):
             raise ValueError("业务规则文件中没有可执行的规则")
 
     def evidence(self, text, proposals):
@@ -333,7 +447,7 @@ class Domain:
             else:
                 raise ValueError("未知模板变换 " + op)
 
-    def make_instance(self, text, spans, ctx):
+    def make_instance(self, text, spans, ctx, field_types=None):
         key = "R_" + uuid.uuid4().hex[:10]
         env = {
             "key": key,
@@ -377,17 +491,44 @@ class Domain:
                 prop = {"a": RDF.type, "label": RDFS.label}.get(p, self.NS[p])
                 g.add((resolve(subj), prop, resolve(obj)))
         req = resolve("#requirement")
-        for k, item in spans.items():
+        if self.level_choices:
+            level = ctx.get("requirementLevel", self.requirement_level(text, spans))
+            if level and level not in {item["id"] for item in self.level_choices}:
+                raise ValueError("需求层级须使用当前 OWL 中定义的类。")
+            if level:
+                g.add((req, RDF.type, self.NS[level]))
+                if level in {"SoftwareHighLevelRequirement", "SoftwareLowLevelRequirement"}:
+                    g.add((req, RDF.type, self.NS.SoftwareRequirement))
+        if field_types:
+            slot_by_id = {slot["id"]: slot for slot in self.SLOTS}
+            for key, choice in field_types.items():
+                slot = slot_by_id[key]
+                nodes = self.field_nodes(g, req, slot)
+                if len(nodes) != 1:
+                    raise ValueError(f"请先明确「{slot['label']}」对应的值，再选择其类型。")
+                node = next(iter(nodes))
+                selected = self.NS[choice]
+                for option in self.field_type_choices[key][1:]:
+                    kind = self.NS[option["id"]]
+                    if kind not in self.ONTOLOGY.transitive_objects(selected, RDFS.subClassOf):
+                        g.remove((node, RDF.type, kind))
+                g.add((node, RDF.type, selected))
+        for slot in self.SLOTS:
+            k = slot["id"]
+            if slot.get("internal") or k not in spans:
+                continue
+            item = spans[k]
             mention = self.NS[key + "_mention_" + k]
             g.add((mention, RDF.type, self.NS.Mention))
             g.add((req, self.NS.hasMention, mention))
             for p, v in [
                 ("surface", Literal(item["text"])),
-                ("begin", Literal(item["start"])),
-                ("end", Literal(item["end"])),
                 ("fills", self.NS["slot_" + k]),
             ]:
                 g.add((mention, self.NS[p], v))
+            if "start" in item:
+                g.add((mention, self.NS.begin, Literal(item["start"])))
+                g.add((mention, self.NS.end, Literal(item["end"])))
             obj = g.value(req, self.NS[k])
             if obj is None and (resolve("#" + k), RDF.type, None) in g:
                 obj = resolve("#" + k)
@@ -435,6 +576,7 @@ class Domain:
                     "status": status,
                     "fields": rule["slots"],
                     "advice": advice if status in ("不满足", "待判定") else "",
+                    **({"overlaps": rule["overlaps"]} if rule.get("overlaps") else {}),
                 }
             )
         return results

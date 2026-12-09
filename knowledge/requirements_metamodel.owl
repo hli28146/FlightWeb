@@ -54,7 +54,7 @@
         <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Sampling"/>
         <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Data"/>
         <rdfs:label xml:lang="en">hasData</rdfs:label>
-        <rdfs:label xml:lang="zh">具有采样数据</rdfs:label>
+        <rdfs:label xml:lang="zh">具有数据</rdfs:label>
     </owl:ObjectProperty>
     
 
@@ -66,17 +66,6 @@
         <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Data"/>
         <rdfs:label xml:lang="en">hasInputData</rdfs:label>
         <rdfs:label xml:lang="zh">具有输入数据</rdfs:label>
-    </owl:ObjectProperty>
-    
-
-
-    <!-- https://example.org/requirements-metamodel#hasObject -->
-
-    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasObject">
-        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#AtomicRequirement"/>
-        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#OperationObject"/>
-        <rdfs:label xml:lang="en">hasObject</rdfs:label>
-        <rdfs:label xml:lang="zh">具有操作对象</rdfs:label>
     </owl:ObjectProperty>
     
 
@@ -448,15 +437,6 @@
         <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#ResponseTrigger"/>
         <rdfs:label xml:lang="en">Internal Trigger</rdfs:label>
         <rdfs:label xml:lang="zh">内部触发</rdfs:label>
-    </owl:Class>
-    
-
-
-    <!-- https://example.org/requirements-metamodel#OperationObject -->
-
-    <owl:Class rdf:about="https://example.org/requirements-metamodel#OperationObject">
-        <rdfs:label xml:lang="en">Operation Object</rdfs:label>
-        <rdfs:label xml:lang="zh">操作对象</rdfs:label>
     </owl:Class>
     
 
@@ -835,176 +815,9 @@
 
 
     <!-- SWRL rules with source comments -->
-    <swrl:Imp rdf:about="#R01">
-        <rdfs:label>R01</rdfs:label>
-        <rdfs:comment xml:lang="zh">在描述功能时，需要明确描述“主语”。【RULE-1】</rdfs:comment>
-        <swrl:body>
-            <swrl:AtomList>
-                <rdf:first>
-                <swrl:ClassAtom>
-                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#SystemRequirement"/>
-                    <swrl:argument1 rdf:resource="#a"/>
-                </swrl:ClassAtom>
-                </rdf:first>
-                <rdf:rest>
-                <swrl:AtomList>
-                    <rdf:first>
-                    <swrl:IndividualPropertyAtom>
-                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasSubject"/>
-                        <swrl:argument1 rdf:resource="#a"/>
-                        <swrl:argument2 rdf:resource="#b"/>
-                    </swrl:IndividualPropertyAtom>
-                    </rdf:first>
-                    <rdf:rest>
-                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
-                    </rdf:rest>
-                </swrl:AtomList>
-                </rdf:rest>
-            </swrl:AtomList>
-        </swrl:body>
-        <swrl:head>
-            <swrl:AtomList>
-                <rdf:first>
-                <swrl:ClassAtom>
-                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#System"/>
-                    <swrl:argument1 rdf:resource="#b"/>
-                </swrl:ClassAtom>
-                </rdf:first>
-                <rdf:rest>
-                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
-                </rdf:rest>
-            </swrl:AtomList>
-        </swrl:head>
-    </swrl:Imp>
-    <swrl:Imp rdf:about="#R02">
-        <rdfs:label>R02</rdfs:label>
-        <rdfs:comment xml:lang="zh">在描述功能时，需要明确描述“主语”。【RULE-1】</rdfs:comment>
-        <swrl:body>
-            <swrl:AtomList>
-                <rdf:first>
-                <swrl:ClassAtom>
-                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#HardwareRequirement"/>
-                    <swrl:argument1 rdf:resource="#a"/>
-                </swrl:ClassAtom>
-                </rdf:first>
-                <rdf:rest>
-                <swrl:AtomList>
-                    <rdf:first>
-                    <swrl:IndividualPropertyAtom>
-                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasSubject"/>
-                        <swrl:argument1 rdf:resource="#a"/>
-                        <swrl:argument2 rdf:resource="#b"/>
-                    </swrl:IndividualPropertyAtom>
-                    </rdf:first>
-                    <rdf:rest>
-                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
-                    </rdf:rest>
-                </swrl:AtomList>
-                </rdf:rest>
-            </swrl:AtomList>
-        </swrl:body>
-        <swrl:head>
-            <swrl:AtomList>
-                <rdf:first>
-                <swrl:ClassAtom>
-                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Hardware"/>
-                    <swrl:argument1 rdf:resource="#b"/>
-                </swrl:ClassAtom>
-                </rdf:first>
-                <rdf:rest>
-                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
-                </rdf:rest>
-            </swrl:AtomList>
-        </swrl:head>
-    </swrl:Imp>
-    <swrl:Imp rdf:about="#R03">
-        <rdfs:label>R03</rdfs:label>
-        <rdfs:comment xml:lang="zh">在描述功能时，需要明确描述“主语”。【RULE-1】</rdfs:comment>
-        <swrl:body>
-            <swrl:AtomList>
-                <rdf:first>
-                <swrl:ClassAtom>
-                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#DeviceRequirement"/>
-                    <swrl:argument1 rdf:resource="#a"/>
-                </swrl:ClassAtom>
-                </rdf:first>
-                <rdf:rest>
-                <swrl:AtomList>
-                    <rdf:first>
-                    <swrl:IndividualPropertyAtom>
-                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasSubject"/>
-                        <swrl:argument1 rdf:resource="#a"/>
-                        <swrl:argument2 rdf:resource="#b"/>
-                    </swrl:IndividualPropertyAtom>
-                    </rdf:first>
-                    <rdf:rest>
-                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
-                    </rdf:rest>
-                </swrl:AtomList>
-                </rdf:rest>
-            </swrl:AtomList>
-        </swrl:body>
-        <swrl:head>
-            <swrl:AtomList>
-                <rdf:first>
-                <swrl:ClassAtom>
-                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Device"/>
-                    <swrl:argument1 rdf:resource="#b"/>
-                </swrl:ClassAtom>
-                </rdf:first>
-                <rdf:rest>
-                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
-                </rdf:rest>
-            </swrl:AtomList>
-        </swrl:head>
-    </swrl:Imp>
-    <swrl:Imp rdf:about="#R04">
-        <rdfs:label>R04</rdfs:label>
-        <rdfs:comment xml:lang="zh">在描述功能时，需要明确描述“主语”。【RULE-1】</rdfs:comment>
-        <swrl:body>
-            <swrl:AtomList>
-                <rdf:first>
-                <swrl:ClassAtom>
-                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#SoftwareRequirement"/>
-                    <swrl:argument1 rdf:resource="#a"/>
-                </swrl:ClassAtom>
-                </rdf:first>
-                <rdf:rest>
-                <swrl:AtomList>
-                    <rdf:first>
-                    <swrl:IndividualPropertyAtom>
-                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasSubject"/>
-                        <swrl:argument1 rdf:resource="#a"/>
-                        <swrl:argument2 rdf:resource="#b"/>
-                    </swrl:IndividualPropertyAtom>
-                    </rdf:first>
-                    <rdf:rest>
-                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
-                    </rdf:rest>
-                </swrl:AtomList>
-                </rdf:rest>
-            </swrl:AtomList>
-        </swrl:body>
-        <swrl:head>
-            <swrl:AtomList>
-                <rdf:first>
-                <swrl:ClassAtom>
-                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Software"/>
-                    <swrl:argument1 rdf:resource="#b"/>
-                </swrl:ClassAtom>
-                </rdf:first>
-                <rdf:rest>
-                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
-                </rdf:rest>
-            </swrl:AtomList>
-        </swrl:head>
-    </swrl:Imp>
     <swrl:Imp rdf:about="#R05">
         <rdfs:label>R05</rdfs:label>
-        <rdfs:comment xml:lang="zh">在航空领域，功能需求分为响应式触发或周期性触发两种，因此至少需定义“触发条件”或“周期时间”中的一项。【RULE-16】</rdfs:comment>
-        <rdfs:comment xml:lang="zh">功能触发方式分为条件式触发与周期式触发两类，因此至少需定义“触发条件”或“发送周期”中的一项，以明确功能启动逻辑。【RULE-16】</rdfs:comment>
-        <rdfs:comment xml:lang="zh">功能触发方式分为响应式触发或周期性触发两种，因此至少需定义“触发条件”或“周期时间”中的一项。【RULE-16】</rdfs:comment>
-        <rdfs:comment xml:lang="zh">该类功能的触发需基于特定条件，因此必须定义“触发条件”，明确触发创建行为的具体输入条件。【RULE-16】</rdfs:comment>
+        <rdfs:comment xml:lang="zh">应明确功能的触发依据。响应式触发写明具体条件，周期式触发写明周期时间。仅在特定条件下触发的功能须写明该条件。【RULE-16】</rdfs:comment>
         <swrl:body>
             <swrl:AtomList>
                 <rdf:first>

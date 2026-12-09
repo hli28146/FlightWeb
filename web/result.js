@@ -24,9 +24,13 @@
   }
 
   function statusLabel(status) {
-    const label = element("strong", status, "result-state");
+    const label = element("strong", statusText(status), "result-state");
     label.dataset.status = status;
     return label;
+  }
+
+  function statusText(status) {
+    return { "满足": "符合", "不满足": "不符合" }[status] || status;
   }
 
   function dataTable(columns, rows) {
@@ -50,13 +54,28 @@
   function showFields(result) {
     const panel = element("div");
     const sentence = element("p", result.text, "result-source");
+    if (result.requirement) {
+      const { type, level, iri } = result.requirement;
+      const header = element("div", null, "result-requirement");
+      header.append(
+        element("strong", "需求原文"),
+        element("small", "需求类型 " + type.label),
+        element("small", "需求层级 " + (level?.label || "未指定")),
+      );
+      if (iri) {
+        const identity = disclosure("查看需求个体", "instance");
+        identity.append(element("code", iri));
+        header.append(identity);
+      }
+      panel.append(header);
+    }
     const fields = result.fields || [];
     // Python 给出的偏移量按 Unicode 码点计数，不能直接用 JS UTF-16 索引切片。
     const chars = Array.from(result.text || "");
     const rows = fields.map((field) => {
       const evidence = field.evidence;
       let value = "—";
-      if (evidence) {
+      if (Number.isInteger(evidence?.start) && Number.isInteger(evidence.end)) {
         value = button(evidence.text, "fieldpick", () => {
           sentence.replaceChildren(
             chars.slice(0, evidence.start).join(""),
@@ -66,7 +85,7 @@
           sentence.querySelector("mark").scrollIntoView({ block: "nearest" });
         });
         value.title = "在原文定位「" + field.label + "」";
-      }
+      } else if (evidence) value = evidence.text;
       let instance = "—";
       if (field.individual) {
         const types = field.individual.types || [];
@@ -74,14 +93,16 @@
         instance.append(element("code", field.individual.iri));
       }
       const name = element("span", field.label);
+      if (field.group) name.append(element("small", field.group));
       if (field.type) name.append(element("small", field.type));
+      if (debugView && field.path?.length) name.title = field.path.join(" / ");
       return [name, value, instance, evidence?.source || "未提取"];
     });
     panel.append(sentence);
     if (rows.length) {
-      panel.append(
-        dataTable(["模板字段", "原文取值", "本体实例", "证据来源"], rows),
-      );
+      const table = dataTable(["模板字段", "原文取值", "本体实例", "证据来源"], rows);
+      table.classList.add("result-field-table");
+      panel.append(table);
     }
     if (result.rejected?.length) {
       const labels = new Map(fields.map((field) => [field.id, field.label]));
@@ -104,15 +125,13 @@
 
   function showRules(rules) {
     const panel = element("div");
-    const hasIssue = rules.some((r) => ["不满足", "待判定"].includes(r.status));
-    for (const status of ["不满足", "待判定", "满足", "不适用"]) {
+    const hasIssue = rules.some((rule) => rule.status === "不满足");
+    for (const status of ["不满足", "满足", "不适用"]) {
       const group = rules.filter((rule) => rule.status === status);
       if (!group.length) continue;
-      const open = hasIssue
-        ? ["不满足", "待判定"].includes(status)
-        : status === "满足";
+      const open = status === (hasIssue ? "不满足" : "满足");
       const fold = disclosure(
-        status + " · " + group.length + " 项",
+        statusText(status) + " · " + group.length + " 项",
         "result-fold",
         open,
       );
@@ -131,19 +150,50 @@
   function showReasoning(owl) {
     const panel = element("div");
     const labels = {
-      consistent: "OWL 本体一致",
-      inconsistent: "OWL 本体不一致",
-      error: "本体推理未完成",
+      consistent: "规则一致性检查通过",
+      inconsistent: "发现规则冲突",
+      error: "规则一致性检查未完成",
     };
-    panel.append(element("strong", labels[owl.status] || "本体推理结果"));
-    if (owl.message) panel.append(element("p", owl.message, "result-muted"));
+    panel.append(element("strong", labels[owl.status] || "规则一致性检查结果"));
+    for (const rule of owl.conflicts || []) {
+      panel.append(element("p", rule.comment || "本次确认的字段与规则 " + rule.id + " 冲突。", "result-note"));
+    }
+    if (owl.status === "error" && debugView && owl.message)
+      panel.append(element("p", owl.message, "result-muted"));
     if (owl.conclusions?.length) {
       const rows = owl.conclusions.map((item) => {
         const name = element("span", item.label);
         if (item.id !== item.label) name.append(element("small", item.id));
         return [element("code", item.swrl ? "SWRL" : "OWL"), name];
       });
-      panel.append(dataTable(["类型", "HermiT 推理结论"], rows));
+      panel.append(dataTable(["类型", "检查结论"], rows));
+    }
+    else if (owl.status === "consistent") {
+      panel.append(element("p", "本轮没有新增的需求个体分类。", "result-muted"));
+    }
+
+    const ruleTable = rules => {
+      const table = dataTable(
+        ["规则", "SWRL 公式", "说明"],
+        rules.map(rule => [
+          element("code", rule.id),
+          element("code", rule.formula),
+          element("span", rule.comment || "—", "swrl-comment"),
+        ]),
+      );
+      table.classList.add("swrl-rule-table");
+      return table;
+    };
+    const matched = owl.matchedRules || [];
+    if (matched.length) {
+      panel.append(element("h4", "匹配本次显式事实的规则", "result-subheading"));
+      panel.append(ruleTable(matched));
+    }
+    if (owl.rules?.length) {
+      const available = disclosure("查看所选本体的全部规则（" + owl.rules.length + " 条）", "result-fold");
+      available.append(ruleTable(owl.rules));
+      panel.append(available);
+      panel.append(element("p", "规则匹配依据是本轮实例中的显式事实，与上方 HermiT 推理结论分别展示。", "result-muted"));
     }
     return panel;
   }
@@ -203,78 +253,61 @@
     return panel;
   }
 
-  window.renderAnalysis = function renderAnalysis(result, onRevise, onContext, onTemplate) {
+  window.renderAnalysisArtifacts = function renderAnalysisArtifacts(result) {
+    const make = (label, render) => {
+      const content = disclosure(label, "node-artifact");
+      content.addEventListener("toggle", () => {
+        if (content.open && content.childElementCount === 1) content.append(render());
+      });
+      return content;
+    };
+    return {
+      extract: result.fields?.length ? [make("字段抽取", () => showFields(result))] : [],
+      instance: result.turtle ? [make("实例数据", () => showData(result))] : [],
+      validation: [
+        ...(result.rules?.length ? [make("业务规则", () => showRules(result.rules))] : []),
+        ...(result.owl ? [make("本体推理", () => showReasoning(result.owl))] : []),
+      ],
+    };
+  };
+
+  window.renderAnalysis = function renderAnalysis(result, onRevise, onTemplate) {
     const root = element("section", null, "analysis-result");
-    const rules = result.rules || [];
-    const failed = rules.filter((row) => row.status === "不满足");
-    const pending = rules.filter((row) => row.status === "待判定");
+    const findings = result.findings || [];
     const summary = element("div", null, "result-summary");
     summary.append(statusLabel(result.overall));
-    if (rules.length) {
-      summary.append(
-        element(
-          "span",
-          "业务规则 " + failed.length + " 项不满足，" + pending.length + " 项待判定",
-        ),
-      );
-    }
+    if (findings.length) summary.append(element("span", "发现 " + findings.length + " 项问题"));
     const actions = element("div", null, "result-actions");
     if (typeof onRevise === "function") {
       actions.append(button("修改原句", "result-revise", () => onRevise(result.text)));
     }
-    if (pending.length && typeof onContext === "function") {
-      actions.append(button("补充背景", "result-revise", onContext));
-    }
     if (actions.childElementCount) summary.append(actions);
-    root.append(summary);
+    root.append(element("h3", "审查结论", "result-heading"), summary);
     if (result.classification) {
       const choices = element("div", null, "result-tabs");
       for (const template of result.classification.candidates)
         choices.append(button(template.label, "result-tab", () => onTemplate(template.id)));
       root.append(choices);
     }
-    const notes = new Set();
-    if (result.scope) notes.add(result.scope);
-    if (["error", "inconsistent"].includes(result.owl?.status)) {
-      notes.add(result.owl.message || "请查看本体推理详情。");
+    if (result.scope) root.append(element("p", result.scope, "result-note"));
+    if (findings.length) {
+      const issues = findings.map(item => item.issue);
+      const advice = new Set(findings.map(item => item.advice).filter(Boolean));
+      for (const [heading, items] of [["发现的问题", issues], ["修改建议", advice]]) {
+        const list = element("ul", null, "result-findings");
+        for (const item of items) list.append(element("li", item));
+        root.append(element("h4", heading, "result-subheading"), list);
+      }
     }
-    for (const note of result.notes || []) {
-      if (typeof note === "string" && note.trim()) notes.add(note.trim());
+    if (result.owl?.status === "error") {
+      root.append(element("p", "规则一致性检查未完成，请稍后重新提交。", "result-note"));
     }
-    if (!result.notes?.length && (failed.length || pending.length)) {
-      const first = failed[0] || pending[0];
-      if (first.advice) notes.add(first.advice);
-    }
-    for (const note of notes) root.append(element("p", note, "result-note"));
 
-    // 切页后保留已选的原文位置和各规则组的展开状态。
-    const navigation = element("div", null, "result-tabs");
-    navigation.setAttribute("aria-label", "查看分析详情");
-    navigation.setAttribute("role", "group");
-    const body = element("div", null, "result-body");
-    const pages = [
-      ["fields", "字段抽取", () => showFields(result)],
-      ["rules", "业务规则", () => showRules(rules)],
-      ["owl", "本体推理", () => showReasoning(result.owl)],
-      ["rdf", result.turtle ? "实例数据" : "模型输出", () => showData(result)],
-    ];
-    for (const [key, label, render] of pages) {
-      if (key === "rules" && !rules.length) continue;
-      if (key === "owl" && !result.owl) continue;
-      let page;
-      const control = button(label, "result-tab", () => {
-        for (const sibling of navigation.children) {
-          sibling.setAttribute("aria-pressed", String(sibling === control));
-        }
-        page ??= render();
-        body.replaceChildren(page);
-      });
-      control.dataset.tab = key;
-      navigation.append(control);
-    }
-    navigation.firstElementChild.click();
-    root.append(navigation, body);
-    if (result.generationUrl) {
+    if (result.sentence) {
+      const generated = element("section", null, "result-generated");
+      generated.append(element("h3", "模板化需求"), element("p", result.sentence, "result-source"));
+      root.append(generated);
+    } else if (result.generationUrl) {
       const block = element("div", null, "result-export-area");
       const output = element("p", null, "result-source");
       output.hidden = true;
@@ -296,16 +329,8 @@
       block.append(action, output);
       root.append(block);
     } else if (result.generationIssue) {
-      root.append(element("p", debugView ? result.generationIssue : "当前需求暂时无法生成规范表述。", "result-note"));
+      root.append(element("p", result.generationIssue, "result-note"));
     }
-    const metadata = [
-      result.templateLabel,
-      result.templates?.join(" / "),
-      result.revision && "知识版本 " + result.revision.slice(0, 12),
-      Number.isFinite(result.elapsed) && result.elapsed + " 秒",
-    ].filter(Boolean);
-    if (metadata.length)
-      root.append(element("small", metadata.join("　·　"), "result-meta"));
     return root;
   };
 })();

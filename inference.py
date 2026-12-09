@@ -99,7 +99,6 @@ def worker():
     except ow.OwlReadyInconsistentOntologyError:
         return {
             "status": "inconsistent",
-            "message": "HermiT 判定本句实例与 OWL 公理不一致。",
         }
     finally:
         world.close()

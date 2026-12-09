@@ -1,6 +1,8 @@
 {
   "namespace": "https://example.org/requirements-metamodel#",
-  "workbenchEvidenceProperties": ["controlSignalDataKind"],
+  "workbenchEvidenceProperties": [
+    "controlSignalDataKind"
+  ],
   "ruleSets": {
     "AtomicRequirement": [],
     "ControlOutput": [
@@ -89,7 +91,7 @@
     "Sampling": [
       {
         "id": "S01",
-        "title": "明确采样主语和对象",
+        "title": "明确操作主体和数据",
         "slots": [
           "hasSubject",
           "hasData"
@@ -117,12 +119,15 @@
       },
       {
         "id": "S03",
-        "title": "核对采样对象类型与采样精度",
+        "title": "核对数据类型与采样精度",
+        "overlaps": {
+          "https://example.org/requirements-metamodel#R07": "采样的数据是数据对象，需求中仍写了采样精度。"
+        },
         "slots": [
           "hasData",
           "hasAccuracy"
         ],
-        "advice": "请核对采样对象类型：物理量需写明采样精度和单位，数据对象应去掉采样精度描述。",
+        "advice": "请核对数据类型：物理量需写明采样精度和单位，数据对象应去掉采样精度描述。",
         "conditions": {
           "不满足": "(EXISTS { $this :hasData/a :PhysicalQuantity } && !(EXISTS { $this :hasAccuracy ?precision })) || (EXISTS { $this :hasData/a :DataObject } && EXISTS { $this :hasAccuracy ?precision })",
           "待判定": "!(EXISTS { $this :hasData/a :PhysicalQuantity } || EXISTS { $this :hasData/a :DataObject })",
@@ -131,7 +136,7 @@
       },
       {
         "id": "S04",
-        "title": "核对软件级采样对象类型",
+        "title": "核对软件级采样的数据类型",
         "slots": [
           "hasSubject",
           "hasData"
@@ -227,6 +232,9 @@
       {
         "id": "P04",
         "title": "核对结果类型与结果偏差",
+        "overlaps": {
+          "https://example.org/requirements-metamodel#R21": "计算结果是数据对象，需求中仍写了结果偏差。"
+        },
         "slots": [
           "hasOutputData",
           "hasResultDeviation"
@@ -267,6 +275,10 @@
       {
         "id": "P07",
         "title": "低层需求应给出具体公式",
+        "overlaps": {
+          "https://example.org/requirements-metamodel#R18": "硬件级计算需求仅写了算法，缺少具体公式。",
+          "https://example.org/requirements-metamodel#R19": "软件低层计算需求仅写了算法，缺少具体公式。"
+        },
         "slots": [
           "hasBasis"
         ],

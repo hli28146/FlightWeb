@@ -68,7 +68,8 @@ class WorkflowTests(unittest.TestCase):
             extract.assert_not_called()
             skipped = self.stream({"text": "设备不得发送状态报文。", "mode": "direct"})
         self.assertEqual(skipped[-1]["result"]["overall"], "待复核")
-        self.assertEqual(sum(e.get("status") == "skipped" for e in skipped), 4)
+        self.assertEqual({e["node"] for e in skipped if e.get("status") == "skipped"},
+                         {"instance", "review", "infer", "report", "generate"})
 
     def test_out_of_contract_plan_does_not_execute(self):
         with patch("llm.structured", return_value={"steps": ["execute"]}):

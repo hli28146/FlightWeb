@@ -1,19 +1,34 @@
 """Worker process: each request has a private Owlready2 World and a bounded Java heap."""
 
-from io import BytesIO
 import json
-import os
 import subprocess
 import sys
+from io import BytesIO
 from pathlib import Path
 
-from rdflib import Graph, URIRef, RDF
+from rdflib import OWL, RDF, Graph, URIRef
+
+from domain import local_name
 from settings import CONFIG, ROOT, asset
 
 
 def infer(graph, req, ontology=None):
+    # The worker receives the actual snapshot, even if a file changes mid-run.
+    if ontology is None:
+        from knowledge_store import load
+
+        ontology = load().ONTOLOGY
+    if (None, OWL.imports, None) in ontology or (None, OWL.imports, None) in graph:
+        return {
+            "status": "error",
+            "message": "请在知识配置中选择本地模块，禁止 owl:imports。",
+        }
     payload = json.dumps(
-        {"turtle": graph.serialize(format="turtle"), "iri": str(req), "ontology": ontology},
+        {
+            "turtle": graph.serialize(format="turtle"),
+            "iri": str(req),
+            "ontology": ontology.serialize(format="xml"),
+        },
         ensure_ascii=False,
     )
     try:
@@ -21,6 +36,7 @@ def infer(graph, req, ontology=None):
             [sys.executable, "-X", "utf8", str(Path(__file__).resolve()), "--worker"],
             input=payload,
             capture_output=True,
+            check=False,
             encoding="utf8",
             timeout=CONFIG["reasoner"]["timeout_seconds"] + 12,
             cwd=ROOT,
@@ -45,7 +61,7 @@ def worker():
     reasoning.JAVA_MEMORY = CONFIG["reasoner"]["heap_mb"]
     world = ow.World()
     try:
-        with (BytesIO(data["ontology"].encode("utf8")) if data.get("ontology") else asset("ontology").open("rb")) as stream:
+        with BytesIO(data["ontology"].encode("utf8")) as stream:
             ontology = world.get_ontology(asset("ontology").as_uri()).load(
                 fileobj=stream
             )
@@ -69,18 +85,15 @@ def worker():
         entity = world[data["iri"]]
         types = sorted(
             {
-                c.iri.split("#")[-1]
+                local_name(c.iri)
                 for c in entity.INDIRECT_is_a
                 if getattr(c, "iri", None)
                 and (URIRef(data["iri"]), RDF.type, URIRef(c.iri)) not in raw
-                and "#" in c.iri
             }
         )
         return {
             "status": "consistent",
             "classes": types,
-            "classIris": sorted(str(c.iri) for c in entity.INDIRECT_is_a
-                                if getattr(c, "iri", None) and c.iri.split("#")[-1] in types),
             "engine": "Owlready2 / HermiT",
         }
     except ow.OwlReadyInconsistentOntologyError:

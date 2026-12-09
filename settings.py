@@ -5,9 +5,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PROJECT_KEY = hashlib.sha256(str(ROOT).encode("utf8")).hexdigest()[:20]
-BACKEND_VERSION = hashlib.sha256(
-    b"".join(path.read_bytes() for path in sorted(ROOT.glob("*.py")))
-).hexdigest()[:20]
 CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf8"))
 
 

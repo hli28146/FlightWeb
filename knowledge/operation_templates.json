@@ -56,7 +56,7 @@
         {
           "id": "hasTrigger",
           "label": "触发条件",
-          "valueType": "ResponsiveTrigger",
+          "valueType": "ResponseTrigger",
           "presence": "conditional",
           "definition": "启动采样的显式条件或事件。",
           "patterns": [
@@ -383,7 +383,7 @@
             [
               "#hasTrigger",
               "a",
-              ":ResponsiveTrigger"
+              ":ResponseTrigger"
             ],
             [
               "#hasTrigger",
@@ -678,7 +678,7 @@
             [
               "#periodUnit",
               "a",
-              ":Time"
+              ":TimeUnit"
             ]
           ]
         },
@@ -870,7 +870,7 @@
         {
           "id": "hasTrigger",
           "label": "触发条件",
-          "valueType": "ResponsiveTrigger",
+          "valueType": "ResponseTrigger",
           "presence": "conditional",
           "definition": "启动采样的显式条件或事件。",
           "patterns": [
@@ -1116,7 +1116,7 @@
             [
               "#hasTrigger",
               "a",
-              ":ResponsiveTrigger"
+              ":ResponseTrigger"
             ],
             [
               "#hasTrigger",
@@ -1311,7 +1311,7 @@
             [
               "#periodUnit",
               "a",
-              ":Time"
+              ":TimeUnit"
             ]
           ]
         },
@@ -1365,8 +1365,8 @@
           "triples": [
             [
               "#sends",
-              "a",
-              ":PhysicalQuantity"
+              "controlSignalDataKind",
+              "=PhysicalQuantity"
             ]
           ]
         },
@@ -1380,8 +1380,8 @@
           "triples": [
             [
               "#sends",
-              "a",
-              ":DataObject"
+              "controlSignalDataKind",
+              "=DataObject"
             ]
           ]
         }
@@ -1573,7 +1573,7 @@
         {
           "id": "hasTrigger",
           "label": "触发条件",
-          "valueType": "ResponsiveTrigger",
+          "valueType": "ResponseTrigger",
           "presence": "conditional",
           "definition": "启动采样的显式条件或事件。",
           "patterns": [
@@ -1864,7 +1864,7 @@
             [
               "#hasTrigger",
               "a",
-              ":ResponsiveTrigger"
+              ":ResponseTrigger"
             ],
             [
               "#hasTrigger",
@@ -2059,7 +2059,7 @@
             [
               "#periodUnit",
               "a",
-              ":Time"
+              ":TimeUnit"
             ]
           ]
         },

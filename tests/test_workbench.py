@@ -1,13 +1,12 @@
 """回归检查可脱离 LLM 运行；其中推理与 OWL 导出测试实际启动 HermiT。"""
 
-import json
 import unittest
 from unittest.mock import patch
 
 from rdflib import Graph, RDF, OWL, URIRef
 from app import app, examples
+import knowledge_store
 import domain
-import knowledge_selection as knowledge
 import llm
 
 
@@ -106,55 +105,13 @@ class BusinessTests(unittest.TestCase):
         self.assertEqual(short["Q08"], "不满足")
 
 
-class RuleSetTests(unittest.TestCase):
-    def test_selects_rules_by_template_class(self):
-        selection = dict.fromkeys(knowledge.KEYS, "combined")
-        sampling = knowledge.resolve(selection, "T_Sampling")
-        sampling_rule = sampling.CHECKS[0][0]
-        output_rule = {
-            "id": "TEST_OUTPUT",
-            "title": "测试控制输出规则",
-            "slots": ["hasSubject"],
-            "advice": "请填写主体。",
-            "conditions": {
-                "不满足": "NOT EXISTS { $this :hasSubject ?subject }",
-                "待判定": "1 = 0",
-                "不适用": "1 = 0",
-            },
-        }
-        rule_file = {
-            "namespace": str(sampling.NS),
-            "ruleSets": {
-                "SamplingRequirement": [sampling_rule],
-                "ControlOutput": [output_rule],
-            },
-        }
-        for template, expected in (
-            (sampling.TEMPLATE, "S01"),
-            ({
-                "id": "T_TestControlOutput",
-                "requirementClass": "ControlOutput",
-                "slots": [sampling.SLOTS[0]],
-                "rdfPlan": [],
-            }, "TEST_OUTPUT"),
-        ):
-            with self.subTest(template=template["id"]):
-                workspace = domain.Workspace(template, rule_file, sampling.ONTOLOGY)
-                req = workspace.NS.TestRequirement
-                graph = Graph()
-                graph.add((req, RDF.type, workspace.NS[workspace.requirement_class]))
-                results = workspace.check_business(graph, req, {})
-                self.assertEqual([(r["id"], r["status"]) for r in results], [(expected, "不满足")])
-        with self.assertRaisesRegex(ValueError, "Calculation.*规则"):
-            domain.Workspace(
-                {"id": "T_TestCalculation", "requirementClass": "Calculation", "slots": [], "rdfPlan": []},
-                rule_file,
-                sampling.ONTOLOGY,
-            )
-
-
 class HttpTests(unittest.TestCase):
     def setUp(self):
+        defaults = patch.object(
+            knowledge_store, "defaults", return_value=dict(knowledge_store.SEND_SELECTION)
+        )
+        defaults.start()
+        self.addCleanup(defaults.stop)
         self.http = app.test_client()
         self.blank = {s["id"]: "" for s in domain.SLOTS}
 
@@ -201,6 +158,7 @@ class HttpTests(unittest.TestCase):
             data = self.http.post("/api/analyze", json=examples[1]).json
         self.assertEqual(data["overall"], "检查未完成")
         self.assertEqual(len(data["rules"]), 15)
+
 
 if __name__ == "__main__":
     unittest.main()

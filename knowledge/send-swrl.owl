@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+   xmlns:swrl="http://www.w3.org/2003/11/swrl#"
+>
+  <rdf:Description rdf:about="https://example.org/avsend#SWRL03">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="Nc4a0930e0bff45d59529f38e3d4bd758"/>
+    <swrl:head rdf:nodeID="N5c7abd76d94f4db4aab86c7d588d6b87"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#parseComplete">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0d9423d5d84a4a36b05de21341a9430b">
+    <rdf:first rdf:nodeID="N006f883828234e92af6df76c2b3e8ec7"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5c7abd76d94f4db4aab86c7d588d6b87">
+    <rdf:first rdf:nodeID="Nc40ed796593c4d81b38a65bbeb6c4f55"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N383c43a3c1fc4a4782c0b8f00f68776c">
+    <rdf:first rdf:nodeID="N3f6e77395bd64684b4baeb4a3c9244bb"/>
+    <rdf:rest rdf:nodeID="N0d9423d5d84a4a36b05de21341a9430b"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N27716ceaa78a42c0a3277cb299ea6385">
+    <rdf:first rdf:nodeID="N1aad59df51424d608955f6ab6d3fd742"/>
+    <rdf:rest rdf:nodeID="N0da625b2382641cea4eff1efa1edcabb"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#NamedBothEndpoints">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N6e537593a69e45b4976a6f208590bd57">
+    <rdf:first rdf:nodeID="N634db13990ef485d8fbb100011a1a7db"/>
+    <rdf:rest rdf:nodeID="Na55588a055e74f3d9d1a6e26161e5a8c"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Na55588a055e74f3d9d1a6e26161e5a8c">
+    <rdf:first rdf:nodeID="Nf7182b638e4c470a9e1bf863c7de609e"/>
+    <rdf:rest rdf:nodeID="N383c43a3c1fc4a4782c0b8f00f68776c"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3ebdb097d4ad4246b095467d572f71d7">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#observedSender"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#observedSender">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#SWRL02">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N8d350994decc4d119f338e4f37e762f0"/>
+    <swrl:head rdf:nodeID="N6ee39cbc4ab04dbfa5ab9171a5a4d595"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#observedReceiverPort">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#ruleVariableR">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Variable"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N6cb32e7215aa4e44b73ad162faeea463">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#observedReceiver"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0a28d916ab8b41ccaf9878003a7e4328">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#parseComplete"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nab9a04eb572049019f4bbb9026a4c6b1">
+    <rdf:first rdf:nodeID="N6cb32e7215aa4e44b73ad162faeea463"/>
+    <rdf:rest rdf:nodeID="Nb045de38871945889065b30387ee8ac6"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nae9987c3e88245dca3ce5be4d85b1145">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/avsend#SendRequirement"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N650034f5a23d4889b76d9f3b16d5485a">
+    <rdf:first rdf:nodeID="Nc203c23ad28a4ef6b7fe4ffba8c20b3f"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N1758d053456c42e0981a9d7b263d2f80">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#observedReceiver"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nf7182b638e4c470a9e1bf863c7de609e">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#parseComplete"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#observedReceiver">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8a876709cb3e428dbc291d50d940814f">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/avsend#SendRequirement"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#observedSenderPort">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb84650ccbc694498af147b63832c9269">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/avsend#MissingWrittenSenderPort"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N006f883828234e92af6df76c2b3e8ec7">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#observedSenderPort"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N94857fec8ec94024ab73f58498dc1d70">
+    <rdf:first rdf:nodeID="Nf8294d4747424a62a28db1e6cc40e363"/>
+    <rdf:rest rdf:nodeID="N650034f5a23d4889b76d9f3b16d5485a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N1aad59df51424d608955f6ab6d3fd742">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#parseComplete"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0f83a6dc1f344b1084eb2c3b45420b42">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#observedReceiverPort"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nb045de38871945889065b30387ee8ac6">
+    <rdf:first rdf:nodeID="N0f83a6dc1f344b1084eb2c3b45420b42"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5ce95f14b47e49738b425c929486dd11">
+    <rdf:first rdf:nodeID="N0a28d916ab8b41ccaf9878003a7e4328"/>
+    <rdf:rest rdf:nodeID="Nab9a04eb572049019f4bbb9026a4c6b1"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Ne5a5f217c2dc4363b478d531a9e5bf29">
+    <rdf:first rdf:nodeID="N1758d053456c42e0981a9d7b263d2f80"/>
+    <rdf:rest rdf:nodeID="N94857fec8ec94024ab73f58498dc1d70"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#SWRL01">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#Imp"/>
+    <swrl:body rdf:nodeID="N6e537593a69e45b4976a6f208590bd57"/>
+    <swrl:head rdf:nodeID="N397b93bc851e4f6288c676c1db67ea5e"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc203c23ad28a4ef6b7fe4ffba8c20b3f">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#observedReceiverPort"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nf8294d4747424a62a28db1e6cc40e363">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#observedSenderPort"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N634db13990ef485d8fbb100011a1a7db">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/avsend#SendRequirement"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N0da625b2382641cea4eff1efa1edcabb">
+    <rdf:first rdf:nodeID="N3ebdb097d4ad4246b095467d572f71d7"/>
+    <rdf:rest rdf:nodeID="Ne5a5f217c2dc4363b478d531a9e5bf29"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N6ee39cbc4ab04dbfa5ab9171a5a4d595">
+    <rdf:first rdf:nodeID="N5a3152d41da84f1188411974eb50019e"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N5a3152d41da84f1188411974eb50019e">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/avsend#MissingWrittenReceiverPort"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#SendRequirement">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N397b93bc851e4f6288c676c1db67ea5e">
+    <rdf:first rdf:nodeID="Nb84650ccbc694498af147b63832c9269"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N8d350994decc4d119f338e4f37e762f0">
+    <rdf:first rdf:nodeID="Nae9987c3e88245dca3ce5be4d85b1145"/>
+    <rdf:rest rdf:nodeID="N5ce95f14b47e49738b425c929486dd11"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc40ed796593c4d81b38a65bbeb6c4f55">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#ClassAtom"/>
+    <swrl:classPredicate rdf:resource="https://example.org/avsend#NamedBothEndpoints"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#MissingWrittenSenderPort">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend/rules">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="N3f6e77395bd64684b4baeb4a3c9244bb">
+    <rdf:type rdf:resource="http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"/>
+    <swrl:propertyPredicate rdf:resource="https://example.org/avsend#observedSender"/>
+    <swrl:argument1 rdf:resource="https://example.org/avsend#ruleVariableR"/>
+    <swrl:argument2 rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</swrl:argument2>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Nc4a0930e0bff45d59529f38e3d4bd758">
+    <rdf:first rdf:nodeID="N8a876709cb3e428dbc291d50d940814f"/>
+    <rdf:rest rdf:nodeID="N27716ceaa78a42c0a3277cb299ea6385"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://example.org/avsend#MissingWrittenReceiverPort">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+</rdf:RDF>

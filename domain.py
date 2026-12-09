@@ -1,130 +1,232 @@
-"""Template-grounded evidence, declarative RDF projection and JSON business rules."""
+"""模板证据定位、RDF 实例投影和业务校验。每条工作流绑定自己的知识快照。"""
 
 import hashlib
-import json
 import re
 import uuid
+from dataclasses import dataclass
 from decimal import Decimal
-from rdflib import Graph, Literal, Namespace, RDF, RDFS, OWL, URIRef
+from functools import cached_property, lru_cache
+from threading import RLock
+
+from rdflib import OWL, RDF, RDFS, Graph, Literal, Namespace, URIRef
+from rdflib.paths import Path
+from rdflib.namespace import split_uri
 from rdflib.plugins.sparql import prepareQuery
-from rdflib.plugins.sparql.parserutils import CompValue
-from settings import asset, template_with_options
 
 SWRL = Namespace("http://www.w3.org/2003/11/swrl#")
+_PARSE_LOCK = RLock()
 
 
-def identifiers(node, ns):
-    if isinstance(node, URIRef) and str(node).startswith(str(ns)):
-        yield node
-    elif isinstance(node, CompValue):
-        for value in node.values():
-            yield from identifiers(value, ns)
-    elif isinstance(node, (list, tuple, set)):
-        for value in node:
-            yield from identifiers(value, ns)
-    elif node.__class__.__module__ == "rdflib.paths":
-        for value in vars(node).values():
-            yield from identifiers(value, ns)
+def local_name(iri):
+    """Return the same class identifier for display and HermiT, including slash IRIs."""
+    try:
+        return str(split_uri(iri)[1])
+    except ValueError:
+        return str(iri)
 
 
-def applicable_rules(business, ontology, ns, requirement_class):
-    parents = set(ontology.transitive_objects(ns[requirement_class], RDFS.subClassOf))
-    if "ruleSets" not in business:
-        applicable = business.get("requirementClass", "SendRequirement")
-        if ns[applicable] not in parents:
-            raise ValueError(f"规则适用类 {applicable} 与模板需求类 {requirement_class} 不兼容")
-        return business["rules"]
-
-    groups = business["ruleSets"]
-    if not isinstance(groups, dict):
-        raise ValueError("ruleSets 必须是按 OWL 需求类分组的对象")
-    rules = []
-    for class_name, rows in groups.items():
-        if ns[class_name] not in parents:
-            continue
-        if not isinstance(rows, list):
-            raise ValueError(f"需求类 {class_name} 的规则组必须是数组")
-        rules.extend(rows)
-    if not rules:
-        raise ValueError(f"需求类 {requirement_class} 没有已配置的适用规则")
-    return rules
+def _local_expression(node, ontology, namespace):
+    """Validate local SPARQL and the ontology terms it references."""
+    if isinstance(node, URIRef) and str(node).startswith(namespace):
+        if not any(ontology.triples((node, None, None))):
+            raise ValueError(f"所选本体未声明 {node}")
+    elif isinstance(node, dict):
+        if getattr(node, "name", None) in {"ServiceGraphPattern", "DatasetClause"}:
+            raise ValueError("业务规则仅支持本次实例图，禁止 SERVICE 或远程数据集")
+        for item in node.values():
+            _local_expression(item, ontology, namespace)
+    elif isinstance(node, (list, tuple)):
+        for item in node:
+            _local_expression(item, ontology, namespace)
+    elif isinstance(node, Path):
+        _local_expression(list(vars(node).values()), ontology, namespace)
 
 
-class Workspace:
-    """An independently validated template, rules file and ontology."""
+def test(cond, env):
+    if isinstance(cond, bool):
+        return cond
+    if isinstance(cond, str):
+        value = env.get(cond)
+        if isinstance(value, bool):
+            return value
+        return value is not None and value != ""
+    op, args = next(iter(cond.items()))
+    if op == "all":
+        return all(test(c, env) for c in args)
+    if op == "any":
+        return any(test(c, env) for c in args)
+    if op == "not":
+        return not test(args, env)
+    if op == "eq":
+        return env.get(args[0]) == args[1]
+    if op == "same":
+        return bool(env.get(args[0])) and env.get(args[0]) == env.get(args[1])
+    if op == "matches":
+        return bool(re.search(args[1], str(env.get(args[0], ""))))
+    raise ValueError("未知模板条件 " + op)
 
-    def __init__(self, template, business, ontology):
-        self.TEMPLATE = template
-        self.ONTOLOGY = ontology
-        self.NS = ns = Namespace(business["namespace"])
-        self.SLOTS = template["slots"]
-        self.requirement_class = template.get("requirementClass", "SendRequirement")
-        if (ns[self.requirement_class], RDF.type, OWL.Class) not in ontology:
-            raise ValueError(f"所选本体未声明模板需求类 {self.requirement_class}")
-        rules = applicable_rules(business, ontology, ns, self.requirement_class)
 
-        self.VOCAB = {}
+@dataclass(frozen=True)
+class Domain:
+    """Only request-owned objects are referenced. ABox construction never edits ONTOLOGY."""
+
+    TEMPLATE: dict
+    BUSINESS: dict
+    ONTOLOGY: Graph
+
+    @cached_property
+    def NS(self):
+        return Namespace(self.BUSINESS["namespace"])
+
+    @cached_property
+    def requirement_class(self):
+        name = self.TEMPLATE.get("requirementClass", "SendRequirement")
+        if not isinstance(name, str) or not re.fullmatch(r"[^\W\d][\w-]*", name):
+            raise ValueError("需求类必须是有效的本体局部名称。")
+        return name
+
+    @cached_property
+    def SLOTS(self):
+        return self.TEMPLATE["slots"]
+
+    @cached_property
+    def PREFIX(self):
+        return (
+            f"PREFIX : <{self.NS}>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n"
+        )
+
+    @cached_property
+    def SWRL_HEADS(self):
+        graph = self.ONTOLOGY
+        return frozenset(
+            local_name(c)
+            for rule in graph.subjects(RDF.type, SWRL.Imp)
+            for head in graph.objects(rule, SWRL.head)
+            for atom in graph.items(head)
+            for c in graph.objects(atom, SWRL.classPredicate)
+        )
+
+    @cached_property
+    def VOCAB(self):
+        vocab = {}
         for slot in self.SLOTS:
-            name = slot["id"]
-            prop_range = ontology.value(ns[name], RDFS.range)
-            self.VOCAB[name] = {
-                "type": str(prop_range).split("#")[-1] if prop_range else slot["valueType"],
+            key = slot["id"]
+            if not all(
+                isinstance(slot[name], str) and slot[name].strip()
+                for name in ("id", "label", "valueType", "definition", "presence")
+            ):
+                raise ValueError("模板槽位需要名称、标识、类型、定义和出现条件")
+            if key in vocab:
+                raise ValueError(f"模板中重复的槽位编号 {key}")
+            prop_range = self.ONTOLOGY.value(self.NS[key], RDFS.range)
+            vocab[key] = {
+                "type": local_name(prop_range) if prop_range else slot["valueType"],
                 "说明": slot["definition"],
             }
-            if (ns["slot_" + name], RDF.type, ns.Slot) not in ontology:
-                raise ValueError("请先在本体声明模板槽位 slot_" + name)
+            if (self.NS["slot_" + key], RDF.type, self.NS.Slot) not in self.ONTOLOGY:
+                raise ValueError("请先在本体声明模板槽位 slot_" + key)
+            for pattern in slot.get("patterns", []):
+                if "v" not in re.compile(pattern).groupindex:
+                    raise ValueError(f"槽位 {key} 的定位模式缺少命名捕获组 v")
+            for field in ("reject", "validate", "contextPattern"):
+                if slot.get(field):
+                    re.compile(slot[field])
+        return vocab
 
-        properties = {
-            term for kind in (OWL.ObjectProperty, OWL.DatatypeProperty, OWL.AnnotationProperty)
-            for term in ontology.subjects(RDF.type, kind)
-        }
-        for projection in template["rdfPlan"]:
+    @cached_property
+    def CHECKS(self):
+        checks = []
+        ids = set()
+        for row in self.BUSINESS["rules"]:
+            rid = row["id"]
+            if not isinstance(row.get("title"), str) or not isinstance(
+                row.get("advice"), str
+            ):
+                raise TypeError(f"业务规则 {rid} 需要标题和修订提示")
+            if rid in ids:
+                raise ValueError(f"业务规则编号重复 {rid}")
+            ids.add(rid)
+            unknown = set(row["slots"]) - self.VOCAB.keys()
+            if unknown:
+                raise ValueError(
+                    f"规则 {rid} 引用了未定义的槽位 " + ", ".join(sorted(unknown))
+                )
+            queries = {}
+            for state in ("不满足", "待判定", "不适用"):
+                try:
+                    clause = row["conditions"][state]
+                    # RDFLib 7.1 drops a bare FILTER(false) while translating its
+                    # algebra. Keep a boolean expression even for constant branches.
+                    statement = (
+                        self.PREFIX
+                        + f"ASK WHERE {{ ?r a :{self.requirement_class} . FILTER(("
+                        + clause.replace("$this", "?r")
+                        + ") && true) }"
+                    )
+                    # The RDFLib grammar is global. Evaluation uses freshly compiled,
+                    # per-snapshot expressions because RDFLib stores mutable contexts.
+                    with _PARSE_LOCK:
+                        query = prepareQuery(statement)
+                    _local_expression(query.algebra, self.ONTOLOGY, str(self.NS))
+                    queries[state] = query
+                except Exception as exc:
+                    raise ValueError(
+                        f"业务规则 {rid} 的“{state}”条件无效。{exc}"
+                    ) from exc
+            checks.append((row, queries))
+        return tuple(checks)
+
+    def validate(self):
+        if (self.NS[self.requirement_class], RDF.type, OWL.Class) not in self.ONTOLOGY:
+            raise ValueError(f"所选本体未声明需求类 {self.requirement_class}")
+        for key, kind in {
+            "surface": str,
+            "notation": dict,
+            "triggerVariants": list,
+            "scope": dict,
+            "ruleConclusions": dict,
+            "nodeIdentity": dict,
+            "derivations": list,
+            "rdfPlan": list,
+            "units": dict,
+            "excludedValues": list,
+        }.items():
+            if not isinstance(self.TEMPLATE.get(key), kind):
+                raise ValueError(f"需求模板中 {key} 缺失或类型错误")
+        for example in self.TEMPLATE.get("examples", []):
+            if not isinstance(example.get("text"), str) or not isinstance(
+                example.get("context", {}), dict
+            ):
+                raise ValueError("模板示例需要原文及有效的上下文")
+        for item in self.TEMPLATE["triggerVariants"]:
+            if not item.get("id") or not item.get("surface"):
+                raise ValueError("每个场景需要模板编号和表达式")
+        for pattern in ("negative", "ambiguous", "notSend"):
+            re.compile(self.TEMPLATE["scope"][pattern])
+        if self.TEMPLATE["scope"]["operator"] not in self.VOCAB:
+            raise ValueError("操作词未映射到已定义的模板槽位")
+        if not self.VOCAB:
+            raise ValueError("模板至少应包含一个槽位")
+        for projection in self.TEMPLATE["rdfPlan"]:
             for _, predicate, target in projection["triples"]:
                 if predicate == "a":
-                    if not target.startswith(":") or (ns[target[1:]], RDF.type, OWL.Class) not in ontology:
-                        raise ValueError("rdfPlan 中使用了未声明的本体类 " + target)
-                elif predicate != "label" and ns[predicate] not in properties:
-                    raise ValueError("rdfPlan 中使用了未声明的本体属性 " + predicate)
-
-        prefix = f"PREFIX : <{ns}>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n"
-        self.CHECKS = []
-        seen_ids = set()
-        for row in rules:
-            rule_id = row["id"]
-            if rule_id in seen_ids:
-                raise ValueError(f"规则 {rule_id} 在当前模板适用的规则组中重复")
-            seen_ids.add(rule_id)
-            missing = set(row["slots"]) - self.VOCAB.keys()
-            if missing:
-                raise ValueError(f"规则 {row['id']} 引用了模板不存在的槽位 {', '.join(sorted(missing))}")
-            queries = {}
-            for state, clause in row["conditions"].items():
-                try:
-                    query = prepareQuery(
-                        prefix + f"ASK WHERE {{ ?r a <{ns[self.requirement_class]}> . FILTER("
-                        + clause.replace("$this", "?r") + ") }"
+                    if (
+                        not target.startswith(":")
+                        or (self.NS[target[1:]], RDF.type, OWL.Class)
+                        not in self.ONTOLOGY
+                    ):
+                        raise ValueError("rdfPlan 使用了未声明的本体类 " + target)
+                elif predicate != "label" and not any(
+                    (self.NS[predicate], RDF.type, kind) in self.ONTOLOGY
+                    for kind in (
+                        OWL.ObjectProperty,
+                        OWL.DatatypeProperty,
+                        OWL.AnnotationProperty,
                     )
-                except Exception as exc:
-                    raise ValueError(f"规则 {row['id']} 的 {state} 查询无效") from exc
-                for term in identifiers(query.algebra, ns):
-                    if not any(ontology.triples((term, None, None))):
-                        raise ValueError(f"规则 {row['id']} 引用了本体未声明的 {term.split('#')[-1]}")
-                queries[state] = query
-            self.CHECKS.append((row, queries))
-
-    def add_context_evidence(self, graph, req, spans, ctx):
-        if self.TEMPLATE["id"] != "T_Sampling":
-            return
-        target = spans.get("hasData", {}).get("text")
-        trigger = spans.get("hasTrigger", {}).get("text")
-        for prop, stem, expected in (
-            ("followupEvidence", "followup", target),
-            ("stateEvidence", "state", trigger),
-        ):
-            if stem == "state" and ctx.get("stateKind") != "internal":
-                continue
-            if expected and ctx.get(stem + "For") == expected and ctx.get(stem + "Source") and ctx.get(stem + "Definition"):
-                graph.add((req, self.NS[prop], Literal(ctx[stem + "Source"] + " " + ctx[stem + "Definition"])))
+                ):
+                    raise ValueError("rdfPlan 使用了未声明的本体属性 " + predicate)
+        if not self.CHECKS:
+            raise ValueError("业务规则文件中没有可执行的规则")
 
     def evidence(self, text, proposals):
         """Reject fabricated text. Known grammar anchors disambiguate repeated words."""
@@ -143,7 +245,9 @@ class Workspace:
             model_ok = candidate in text and self.acceptable(candidate, slot)
             if match:
                 value, pos = match
-                source = "模型与原文定位" if model_ok and candidate == value else "原文定位"
+                source = (
+                    "模型与原文定位" if model_ok and candidate == value else "原文定位"
+                )
             elif model_ok and text.count(candidate) == 1:
                 value, pos, source = candidate, text.index(candidate), "模型抽取"
             else:
@@ -172,9 +276,10 @@ class Workspace:
             if a["start"] < b["end"] and b["start"] < a["end"]:
                 for key in (left, right):
                     if found[key]["source"] == "模型抽取":
-                        rejected.append({"field": key, "candidate": found.pop(key)["text"]})
+                        rejected.append(
+                            {"field": key, "candidate": found.pop(key)["text"]}
+                        )
         return found, rejected
-
 
     def acceptable(self, value, slot):
         return (
@@ -185,39 +290,14 @@ class Workspace:
             and (not slot.get("validate") or bool(re.search(slot["validate"], value)))
         )
 
-
-    def test(self, cond, env):
-        if isinstance(cond, bool):
-            return cond
-        if isinstance(cond, str):
-            value = env.get(cond)
-            if isinstance(value, bool):
-                return value
-            return value is not None and value != ""
-        op, args = next(iter(cond.items()))
-        if op == "all":
-            return all(self.test(c, env) for c in args)
-        if op == "any":
-            return any(self.test(c, env) for c in args)
-        if op == "not":
-            return not self.test(args, env)
-        if op == "eq":
-            return env.get(args[0]) == args[1]
-        if op == "same":
-            return bool(env.get(args[0])) and env.get(args[0]) == env.get(args[1])
-        if op == "matches":
-            return bool(re.search(args[1], str(env.get(args[0], ""))))
-        raise ValueError("未知模板条件 " + op)
-
-
     def enrich(self, env, ctx, spec):
         """Interpret extraction transformations stored with the template (never eval code)."""
         for dest, op, args in spec:
             if op == "condition":
-                env[dest] = self.test(args, env)
+                env[dest] = test(args, env)
             elif op == "choose":
                 for cond, value in args:
-                    if self.test(cond, env):
+                    if test(cond, env):
                         env[dest] = (
                             env.get(value[1:])
                             if isinstance(value, str) and value.startswith("@")
@@ -235,7 +315,9 @@ class Workspace:
                     if m:
                         if op == "quantity":
                             env[dest + ".n"] = Decimal(m["n"])
-                            env[dest + ".u"] = self.TEMPLATE["units"].get(m["u"], m["u"])
+                            env[dest + ".u"] = self.TEMPLATE["units"].get(
+                                m["u"], m["u"]
+                            )
                         elif op == "number":
                             env[dest + ".n"] = int(m["n"])
                         else:
@@ -250,7 +332,6 @@ class Workspace:
                     )
             else:
                 raise ValueError("未知模板变换 " + op)
-
 
     def make_instance(self, text, spans, ctx):
         key = "R_" + uuid.uuid4().hex[:10]
@@ -290,7 +371,7 @@ class Workspace:
             return self.NS[key + "_" + name]
 
         for step in self.TEMPLATE["rdfPlan"]:
-            if not self.test(step["when"], env):
+            if not test(step["when"], env):
                 continue
             for subj, p, obj in step["triples"]:
                 prop = {"a": RDF.type, "label": RDFS.label}.get(p, self.NS[p])
@@ -312,20 +393,41 @@ class Workspace:
                 obj = resolve("#" + k)
             if obj is not None:
                 g.add((mention, self.NS.denotes, obj))
+        for prop, stem, slot in (
+            ("followupEvidence", "followup", "hasData"),
+            ("stateEvidence", "state", "hasTrigger"),
+        ):
+            if (self.NS[prop], RDF.type, OWL.DatatypeProperty) not in self.ONTOLOGY:
+                continue
+            if stem == "state" and ctx.get("stateKind") != "internal":
+                continue
+            target = spans.get(slot, {}).get("text")
+            source = ctx.get(stem + "Source")
+            definition = ctx.get(stem + "Definition")
+            if target and target == ctx.get(stem + "For") and source and definition:
+                g.add((req, self.NS[prop], Literal(source + " " + definition)))
         return g, req, env
 
-
-    def check_business(self, graph, req, spans):
+    def check_business(self, graph, req, spans, rule_ids=None):
         results = []
         labels = {s["id"]: s["label"] for s in self.SLOTS}
+        selected = None if rule_ids is None else set(rule_ids)
+        if selected is not None:
+            unknown = selected - {r["id"] for r, _ in self.CHECKS}
+            if unknown:
+                raise ValueError("未知业务规则 " + "、".join(sorted(unknown)))
         for rule, queries in self.CHECKS:
+            if selected is not None and rule["id"] not in selected:
+                continue
             status = "满足"
             for state in ("不满足", "待判定", "不适用"):
                 if graph.query(queries[state], initBindings={"r": req}).askAnswer:
                     status = state
                     break
             missing = [labels.get(k, k) for k in rule["slots"] if k not in spans]
-            advice = rule["advice"].replace("{missing}", "、".join(missing) or "发送要素")
+            advice = rule["advice"].replace(
+                "{missing}", "、".join(missing) or "发送要素"
+            )
             results.append(
                 {
                     "id": rule["id"],
@@ -338,12 +440,31 @@ class Workspace:
         return results
 
 
-DEFAULT = Workspace(
-    template_with_options(json.loads(asset("template").read_text("utf8"))),
-    json.loads(asset("rules").read_text("utf8")),
-    Graph().parse(asset("ontology")),
-)
-TEMPLATE, NS, ONTOLOGY = DEFAULT.TEMPLATE, DEFAULT.NS, DEFAULT.ONTOLOGY
-SLOTS, CHECKS, VOCAB = DEFAULT.SLOTS, DEFAULT.CHECKS, DEFAULT.VOCAB
-evidence, make_instance, check_business = DEFAULT.evidence, DEFAULT.make_instance, DEFAULT.check_business
+# Older notebooks and callers imported the default vocabulary and functions directly.
+# Dynamic requests instead resolve a selection explicitly through knowledge_store.load.
+@lru_cache(maxsize=1)
+def _default():
+    from knowledge_store import SEND_SELECTION, load
 
+    return load(SEND_SELECTION)
+
+
+def __getattr__(name):
+    if name in {
+        "TEMPLATE",
+        "BUSINESS",
+        "NS",
+        "ONTOLOGY",
+        "SWRL_HEADS",
+        "SLOTS",
+        "PREFIX",
+        "CHECKS",
+        "VOCAB",
+        "evidence",
+        "acceptable",
+        "enrich",
+        "make_instance",
+        "check_business",
+    }:
+        return getattr(_default(), name)
+    raise AttributeError(name)

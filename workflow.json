@@ -1,0 +1,101 @@
+{
+  "name": "航电发送需求审查",
+  "nodes": [
+    { "id": "load", "label": "加载审查配置", "after": [] },
+    {
+      "id": "extract",
+      "label": "抽取需求要素",
+      "after": ["load"],
+      "agent": "extractor"
+    },
+    { "id": "instance", "label": "构建本体实例", "after": ["extract"] },
+    {
+      "id": "review",
+      "label": "检查业务规则",
+      "after": ["instance"],
+      "agent": "reviewer"
+    },
+    { "id": "infer", "label": "OWL / SWRL 推理", "after": ["instance"] },
+    {
+      "id": "report",
+      "label": "生成审查建议",
+      "after": ["review", "infer"],
+      "agent": "advisor"
+    }
+  ],
+  "agents": [
+    {
+      "id": "extractor",
+      "name": "要素抽取",
+      "description": "按当前发送模板查找原文证据，形成结构化字段。",
+      "instructions": "依据句子的表达选择需要提前定位的词组，优先处理容易混淆的收发角色、时序或内容，最终抽取全部槽位。",
+      "tools": [
+        "find_parties",
+        "find_timings",
+        "find_content",
+        "extract_fields"
+      ],
+      "required": ["extract_fields"]
+    },
+    {
+      "id": "reviewer",
+      "name": "规则审查",
+      "description": "按风险选择检查顺序，逐组执行已加载的业务规则。",
+      "instructions": "根据本条已定位字段和缺失项决定先检查哪些规则。优先处理最可能缺少信息的一组，并覆盖其余检查组。",
+      "tools": ["check_parties", "check_timings", "check_content"],
+      "required": ["check_parties", "check_timings", "check_content"]
+    },
+    {
+      "id": "advisor",
+      "name": "修订建议",
+      "description": "结合业务判定和本体结论，选择要优先说明的补充信息。",
+      "instructions": "如有违规，优先说明修订依据和缺少的信息。审查资料不全时说明待确认事项。必要时解释推理结果。避免重复建议。",
+      "tools": ["suggest_fixes", "explain_inference", "request_context"],
+      "required": []
+    }
+  ],
+  "tools": {
+    "find_parties": "定位主体、端口与协议",
+    "find_timings": "定位触发、时间与次数",
+    "find_content": "核对内容、格式与误差",
+    "extract_fields": "按模板抽取并核对原文",
+    "check_parties": "检查收发角色、端口与总线",
+    "check_timings": "检查触发和时间约束",
+    "check_content": "核对层级、内容和其他规则",
+    "suggest_fixes": "整理违规项和修订依据",
+    "explain_inference": "解释本次本体推理结论",
+    "request_context": "提取待核实的工程信息"
+  },
+  "hintGroups": {
+    "find_parties": [
+      "sender",
+      "receiver",
+      "senderPort",
+      "receiverPort",
+      "protocol"
+    ],
+    "find_timings": [
+      "activation",
+      "guard",
+      "period",
+      "periodTolerance",
+      "repeatCount",
+      "intervalEvent",
+      "repeatInterval",
+      "repeatTolerance",
+      "response"
+    ],
+    "find_content": [
+      "payload",
+      "format",
+      "physicalTolerance",
+      "level",
+      "operator"
+    ]
+  },
+  "ruleGroups": {
+    "check_parties": ["Q01", "P01", "P02", "P03", "Q10"],
+    "check_timings": ["Q04", "Q05", "Q06", "Q07", "Q08", "T11"],
+    "check_content": ["Q02", "Q03", "Q09", "L01"]
+  }
+}

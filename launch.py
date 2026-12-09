@@ -10,11 +10,10 @@ import sys
 import time
 import venv
 import webbrowser
-from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, build_opener
 
-from settings import CONFIG, ROOT, PROJECT_KEY, BACKEND_VERSION
+from settings import CONFIG, ROOT, PROJECT_KEY
 
 CLIENT = build_opener(ProxyHandler({}))
 SERVER = CONFIG["server"]
@@ -89,16 +88,7 @@ def prepare_model():
 def start():
     if SERVER["host"] not in {"127.0.0.1", "localhost"}:
         raise ValueError("启动器仅支持本机 IPv4 回环地址。")
-    running = json_at(URL + "/api/meta", 6)
-    if running.get("app") == "avsend-workbench":
-        if running.get("project") != PROJECT_KEY:
-            raise RuntimeError(
-                f"{URL} 正由另一个工作台目录使用。请停止原工作台，或修改本目录 config.json 的 server.port。"
-            )
-        if running.get("backendVersion") != BACKEND_VERSION:
-            raise RuntimeError(
-                f"{URL} 仍在运行旧版后端。请关闭原启动窗口，或在本目录执行 py -3 launch.py --stop，再双击启动工作台.cmd。"
-            )
+    if json_at(URL + "/api/health", 6).get("app") == "avsend-workbench":
         prepare_model()
         webbrowser.open(URL)
         print("已打开正在运行的工作台 " + URL)
@@ -119,8 +109,7 @@ def start():
         for _ in range(40):
             if service.poll() is not None:
                 raise RuntimeError("Web 服务启动失败，请查看本窗口的错误信息。")
-            started = json_at(URL + "/api/meta", 6)
-            if started.get("project") == PROJECT_KEY and started.get("backendVersion") == BACKEND_VERSION:
+            if json_at(URL + "/api/health", 6).get("app") == "avsend-workbench":
                 print("工作台已启动 " + URL + "，按 Ctrl+C 停止 Web 服务。", flush=True)
                 webbrowser.open(URL)
                 service.wait()
@@ -138,7 +127,7 @@ def start():
 if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["--stop"]:
-            info = json_at(URL + "/api/meta", 7)
+            info = json_at(URL + "/api/health", 7)
             if (
                 info.get("app") != "avsend-workbench"
                 or info.get("project") != PROJECT_KEY

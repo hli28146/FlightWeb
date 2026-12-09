@@ -1,5 +1,6 @@
 {
-  "namespace": "https://example.org/avionics/combined-requirements#",
+  "namespace": "https://example.org/requirements-metamodel#",
+  "workbenchEvidenceProperties": ["controlSignalDataKind"],
   "ruleSets": {
     "AtomicRequirement": [],
     "ControlOutput": [
@@ -38,9 +39,9 @@
         ],
         "advice": "请核对控制信号类型：物理量需写明允许误差，数据对象应去掉允许误差。",
         "conditions": {
-          "不满足": "(EXISTS { $this :sends/a :PhysicalQuantity } && !(EXISTS { $this :hasTolerance ?tolerance })) || (EXISTS { $this :sends/a :DataObject } && EXISTS { $this :hasTolerance ?tolerance })",
-          "待判定": "!(EXISTS { $this :sends/a :PhysicalQuantity } || EXISTS { $this :sends/a :DataObject })",
-          "不适用": "EXISTS { $this :sends/a :DataObject } && !(EXISTS { $this :hasTolerance ?tolerance })"
+          "不满足": "(EXISTS { $this :sends/:controlSignalDataKind \"PhysicalQuantity\" } && !(EXISTS { $this :hasTolerance ?tolerance })) || (EXISTS { $this :sends/:controlSignalDataKind \"DataObject\" } && EXISTS { $this :hasTolerance ?tolerance })",
+          "待判定": "!(EXISTS { $this :sends/:controlSignalDataKind \"PhysicalQuantity\" } || EXISTS { $this :sends/:controlSignalDataKind \"DataObject\" })",
+          "不适用": "EXISTS { $this :sends/:controlSignalDataKind \"DataObject\" } && !(EXISTS { $this :hasTolerance ?tolerance })"
         }
       },
       {
@@ -79,8 +80,8 @@
         "advice": "若控制输出条件涉及内部变量或状态，请核对关联需求中是否定义其变化方式。",
         "conditions": {
           "不满足": "1 = 0",
-          "待判定": "EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } } && NOT EXISTS { $this :stateEvidence ?e }",
-          "不适用": "NOT EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } }"
+          "待判定": "EXISTS { $this :hasTrigger ?t . ?t a :ResponseTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } } && NOT EXISTS { $this :stateEvidence ?e }",
+          "不适用": "NOT EXISTS { $this :hasTrigger ?t . ?t a :ResponseTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } }"
         }
       }
     ],
@@ -178,8 +179,8 @@
         "advice": "若采样条件涉及内部变量或状态，请核对关联需求中是否定义其变化方式。",
         "conditions": {
           "不满足": "1 = 0",
-          "待判定": "EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } } && NOT EXISTS { $this :stateEvidence ?e }",
-          "不适用": "NOT EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } }"
+          "待判定": "EXISTS { $this :hasTrigger ?t . ?t a :ResponseTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } } && NOT EXISTS { $this :stateEvidence ?e }",
+          "不适用": "NOT EXISTS { $this :hasTrigger ?t . ?t a :ResponseTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } }"
         }
       }
     ],
@@ -259,8 +260,8 @@
         "advice": "若计算条件涉及内部变量或状态，请核对关联需求中是否定义其变化方式。",
         "conditions": {
           "不满足": "1 = 0",
-          "待判定": "EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } } && NOT EXISTS { $this :stateEvidence ?e }",
-          "不适用": "NOT EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } }"
+          "待判定": "EXISTS { $this :hasTrigger ?t . ?t a :ResponseTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } } && NOT EXISTS { $this :stateEvidence ?e }",
+          "不适用": "NOT EXISTS { $this :hasTrigger ?t . ?t a :ResponseTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } }"
         }
       },
       {

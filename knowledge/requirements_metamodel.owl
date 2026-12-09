@@ -1,0 +1,1835 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="https://example.org/requirements-metamodel#"
+     xml:base="https://example.org/requirements-metamodel"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:swrl="http://www.w3.org/2003/11/swrl#">
+    <owl:Ontology rdf:about="https://example.org/requirements-metamodel">
+        <rdfs:label xml:lang="en">Requirements Metamodel</rdfs:label>
+        <rdfs:label xml:lang="zh">需求元模型</rdfs:label>
+        <owl:versionInfo>1.0</owl:versionInfo>
+    </owl:Ontology>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Object Properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasAccuracy -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasAccuracy">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Sampling"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#SamplingAccuracy"/>
+        <rdfs:label xml:lang="en">hasAccuracy</rdfs:label>
+        <rdfs:label xml:lang="zh">具有采样精度</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasBasis -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasBasis">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#IORelation"/>
+        <rdfs:label xml:lang="en">hasBasis</rdfs:label>
+        <rdfs:label xml:lang="zh">具有计算依据</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasData -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasData">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Sampling"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Data"/>
+        <rdfs:label xml:lang="en">hasData</rdfs:label>
+        <rdfs:label xml:lang="zh">具有采样数据</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasInputData -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasInputData">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Data"/>
+        <rdfs:label xml:lang="en">hasInputData</rdfs:label>
+        <rdfs:label xml:lang="zh">具有输入数据</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasObject -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasObject">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#AtomicRequirement"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#OperationObject"/>
+        <rdfs:label xml:lang="en">hasObject</rdfs:label>
+        <rdfs:label xml:lang="zh">具有操作对象</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasOutputData -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasOutputData">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Data"/>
+        <rdfs:label xml:lang="en">hasOutputData</rdfs:label>
+        <rdfs:label xml:lang="zh">具有输出数据</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasPeriod -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasPeriod">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#TimeTrigger"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Period"/>
+        <rdfs:label xml:lang="en">hasPeriod</rdfs:label>
+        <rdfs:label xml:lang="zh">具有周期时间</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasPort -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasPort">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Device"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Port"/>
+        <rdfs:label xml:lang="en">hasPort</rdfs:label>
+        <rdfs:label xml:lang="zh">具有端口</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasProtocol -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasProtocol">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Device"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Protocol"/>
+        <rdfs:label xml:lang="en">hasProtocol</rdfs:label>
+        <rdfs:label xml:lang="zh">具有协议</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasResponseTime -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasResponseTime">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Device"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#ResponseTime"/>
+        <rdfs:label xml:lang="en">hasResponseTime</rdfs:label>
+        <rdfs:label xml:lang="zh">具有响应时间</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasResultDeviation -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasResultDeviation">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#ResultDeviation"/>
+        <rdfs:label xml:lang="en">hasResultDeviation</rdfs:label>
+        <rdfs:label xml:lang="zh">具有结果偏差要求</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasSubject -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasSubject">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#AtomicRequirement"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#OperationSubject"/>
+        <rdfs:label xml:lang="en">hasSubject</rdfs:label>
+        <rdfs:label xml:lang="zh">具有操作主体</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasTimeError -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasTimeError">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#TimeTrigger"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#TimeError"/>
+        <rdfs:label xml:lang="en">hasTimeError</rdfs:label>
+        <rdfs:label xml:lang="zh">具有时间误差</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasTolerance -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasTolerance">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#ControlOutput"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Tolerance"/>
+        <rdfs:label xml:lang="en">hasTolerance</rdfs:label>
+        <rdfs:label xml:lang="zh">具有允许误差</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasTrigger -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasTrigger">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#AtomicRequirement"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#TriggerCondition"/>
+        <rdfs:label xml:lang="en">hasTrigger</rdfs:label>
+        <rdfs:label xml:lang="zh">具有触发条件</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#hasUnit -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#hasUnit">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Period"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Unit"/>
+        <rdfs:label xml:lang="en">hasUnit</rdfs:label>
+        <rdfs:label xml:lang="zh">具有单位</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#receives -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#receives">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#CommandStorage"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#InputData"/>
+        <rdfs:label xml:lang="en">receives</rdfs:label>
+        <rdfs:label xml:lang="zh">接收输入数据</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#samples -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#samples">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#Sampling"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Device"/>
+        <rdfs:label xml:lang="en">samples</rdfs:label>
+        <rdfs:label xml:lang="zh">采样设备</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#sends -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#sends">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#ControlOutput"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#ControlSignal"/>
+        <rdfs:label xml:lang="en">sends</rdfs:label>
+        <rdfs:label xml:lang="zh">发送控制信号</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#sendsTo -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#sendsTo">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#ControlOutput"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#Device"/>
+        <rdfs:label xml:lang="en">sendsTo</rdfs:label>
+        <rdfs:label xml:lang="zh">发送至设备</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#stores -->
+
+    <owl:ObjectProperty rdf:about="https://example.org/requirements-metamodel#stores">
+        <rdfs:domain rdf:resource="https://example.org/requirements-metamodel#CommandStorage"/>
+        <rdfs:range rdf:resource="https://example.org/requirements-metamodel#StoredEntity"/>
+        <rdfs:label xml:lang="en">stores</rdfs:label>
+        <rdfs:label xml:lang="zh">存储实体</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Classes
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Algorithm -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Algorithm">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#IORelation"/>
+        <rdfs:label xml:lang="en">Algorithm</rdfs:label>
+        <rdfs:label xml:lang="zh">算法</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#AtomicRequirement -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#AtomicRequirement">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Requirement"/>
+        <rdfs:label xml:lang="en">Atomic Requirement</rdfs:label>
+        <rdfs:label xml:lang="zh">原子需求</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#CommandStorage -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#CommandStorage">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#AtomicRequirement"/>
+        <rdfs:label xml:lang="en">Command Storage</rdfs:label>
+        <rdfs:label xml:lang="zh">命令式存储</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Computation -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Computation">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#AtomicRequirement"/>
+        <rdfs:label xml:lang="en">Computation</rdfs:label>
+        <rdfs:label xml:lang="zh">计算</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#ControlOutput -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#ControlOutput">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#AtomicRequirement"/>
+        <rdfs:label xml:lang="en">ControlOutput</rdfs:label>
+        <rdfs:label xml:lang="zh">控制输出</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#ControlSignal -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#ControlSignal">
+        <rdfs:label xml:lang="en">ControlSignal</rdfs:label>
+        <rdfs:label xml:lang="zh">控制信号</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Data -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Data">
+        <rdfs:comment xml:lang="en">The English diagram uses Data in both the sampling and computation branches. The Chinese diagram labels the sampling occurrence 采样数据 and the computation occurrence 数据. They are represented by one class, following the English diagram.</rdfs:comment>
+        <rdfs:comment xml:lang="zh">英文图两处均为 Data，故合并为同一个类；中文图中采样分支标为“采样数据”，计算分支标为“数据”。</rdfs:comment>
+        <rdfs:label xml:lang="en">Data</rdfs:label>
+        <rdfs:label xml:lang="zh">数据</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#DataObject -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#DataObject">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Data"/>
+        <rdfs:label xml:lang="en">DataObject</rdfs:label>
+        <rdfs:label xml:lang="zh">数据对象</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Device -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Device">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#OperationSubject"/>
+        <rdfs:comment xml:lang="en">All three Device occurrences in the English diagram denote this single class.</rdfs:comment>
+        <rdfs:comment xml:lang="zh">英文图中操作主体、采样、控制输出三处 Device 合并为同一个设备类。</rdfs:comment>
+        <rdfs:label xml:lang="en">Device</rdfs:label>
+        <rdfs:label xml:lang="zh">设备</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#DeviceRequirement -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#DeviceRequirement">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Requirement"/>
+        <rdfs:label xml:lang="en">Device Requirement</rdfs:label>
+        <rdfs:label xml:lang="zh">设备需求</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#ExternalTrigger -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#ExternalTrigger">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#ResponseTrigger"/>
+        <rdfs:label xml:lang="en">External Trigger</rdfs:label>
+        <rdfs:label xml:lang="zh">外部触发</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Formula -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Formula">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#IORelation"/>
+        <rdfs:label xml:lang="en">Formula</rdfs:label>
+        <rdfs:label xml:lang="zh">公式</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Frequency -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Frequency">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Unit"/>
+        <rdfs:comment xml:lang="en">Frequency is modeled as a subclass of Unit exactly as drawn; no dimensional reinterpretation is made.</rdfs:comment>
+        <rdfs:comment xml:lang="zh">按原图保留 Frequency 是 Unit 子类的结构。</rdfs:comment>
+        <rdfs:label xml:lang="en">Frequency</rdfs:label>
+        <rdfs:label xml:lang="zh">频率</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Hardware -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Hardware">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#OperationSubject"/>
+        <rdfs:label xml:lang="en">Hardware</rdfs:label>
+        <rdfs:label xml:lang="zh">硬件</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#HardwareRequirement -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#HardwareRequirement">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Requirement"/>
+        <rdfs:label xml:lang="en">Hardware Requirement</rdfs:label>
+        <rdfs:label xml:lang="zh">硬件需求</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#IORelation -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#IORelation">
+        <rdfs:comment xml:lang="en">The authoritative English name is IORelation; its Chinese diagram label is 计算依据.</rdfs:comment>
+        <rdfs:comment xml:lang="zh">以英文 IORelation 为准，中文图标为“计算依据”，其子类为公式和算法。</rdfs:comment>
+        <rdfs:label xml:lang="en">IORelation</rdfs:label>
+        <rdfs:label xml:lang="zh">计算依据</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#InputData -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#InputData">
+        <rdfs:label xml:lang="en">InputData</rdfs:label>
+        <rdfs:label xml:lang="zh">输入数据</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#InternalTrigger -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#InternalTrigger">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#ResponseTrigger"/>
+        <rdfs:label xml:lang="en">Internal Trigger</rdfs:label>
+        <rdfs:label xml:lang="zh">内部触发</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#OperationObject -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#OperationObject">
+        <rdfs:label xml:lang="en">Operation Object</rdfs:label>
+        <rdfs:label xml:lang="zh">操作对象</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#OperationSubject -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#OperationSubject">
+        <rdfs:label xml:lang="en">Operation Subject</rdfs:label>
+        <rdfs:label xml:lang="zh">操作主体</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Period -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Period">
+        <rdfs:label xml:lang="en">Period</rdfs:label>
+        <rdfs:label xml:lang="zh">周期时间</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#PhysicalQuantity -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#PhysicalQuantity">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Data"/>
+        <rdfs:label xml:lang="en">Physical Quantity</rdfs:label>
+        <rdfs:label xml:lang="zh">物理量</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Pin -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Pin">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Port"/>
+        <rdfs:label xml:lang="en">Pin</rdfs:label>
+        <rdfs:label xml:lang="zh">引脚</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Port -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Port">
+        <rdfs:label xml:lang="en">Port</rdfs:label>
+        <rdfs:label xml:lang="zh">端口</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Protocol -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Protocol">
+        <rdfs:label xml:lang="en">Protocol</rdfs:label>
+        <rdfs:label xml:lang="zh">协议</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Requirement -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Requirement">
+        <rdfs:label xml:lang="en">Requirement</rdfs:label>
+        <rdfs:label xml:lang="zh">需求</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#ResponseTime -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#ResponseTime">
+        <rdfs:label xml:lang="en">ResponseTime</rdfs:label>
+        <rdfs:label xml:lang="zh">响应时间</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#ResponseTrigger -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#ResponseTrigger">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#TriggerCondition"/>
+        <rdfs:label xml:lang="en">Response Trigger</rdfs:label>
+        <rdfs:label xml:lang="zh">响应式触发</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#ResultDeviation -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#ResultDeviation">
+        <rdfs:label xml:lang="en">Result Deviation</rdfs:label>
+        <rdfs:label xml:lang="zh">结果偏差要求</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Sampling -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Sampling">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#AtomicRequirement"/>
+        <rdfs:label xml:lang="en">Sampling</rdfs:label>
+        <rdfs:label xml:lang="zh">采样</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#SamplingAccuracy -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#SamplingAccuracy">
+        <rdfs:label xml:lang="en">Sampling Accuracy</rdfs:label>
+        <rdfs:label xml:lang="zh">采样精度</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Software -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Software">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#OperationSubject"/>
+        <rdfs:label xml:lang="en">Software</rdfs:label>
+        <rdfs:label xml:lang="zh">软件</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#SoftwareHighLevelRequirement -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#SoftwareHighLevelRequirement">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#SoftwareRequirement"/>
+        <rdfs:label xml:lang="en">SoftwareHighLevel Requirement</rdfs:label>
+        <rdfs:label xml:lang="zh">软件高级需求</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#SoftwareLowLevelRequirement -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#SoftwareLowLevelRequirement">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#SoftwareRequirement"/>
+        <rdfs:label xml:lang="en">SoftwareLowLevel Requirement</rdfs:label>
+        <rdfs:label xml:lang="zh">软件低级需求</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#SoftwareRequirement -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#SoftwareRequirement">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Requirement"/>
+        <rdfs:label xml:lang="en">Software Requirement</rdfs:label>
+        <rdfs:label xml:lang="zh">软件需求</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#StoredEntity -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#StoredEntity">
+        <rdfs:label xml:lang="en">StoredEntity</rdfs:label>
+        <rdfs:label xml:lang="zh">存储实体</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#System -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#System">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#OperationSubject"/>
+        <rdfs:label xml:lang="en">System</rdfs:label>
+        <rdfs:label xml:lang="zh">系统</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#SystemRequirement -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#SystemRequirement">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Requirement"/>
+        <rdfs:label xml:lang="en">System Requirement</rdfs:label>
+        <rdfs:label xml:lang="zh">系统需求</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#TimeError -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#TimeError">
+        <rdfs:label xml:lang="en">TimeError</rdfs:label>
+        <rdfs:label xml:lang="zh">时间误差</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#TimeTrigger -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#TimeTrigger">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#TriggerCondition"/>
+        <rdfs:label xml:lang="en">TimeTrigger</rdfs:label>
+        <rdfs:label xml:lang="zh">时间触发</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#TimeUnit -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#TimeUnit">
+        <rdfs:subClassOf rdf:resource="https://example.org/requirements-metamodel#Unit"/>
+        <rdfs:label xml:lang="en">Time</rdfs:label>
+        <rdfs:label xml:lang="zh">时间</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Tolerance -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Tolerance">
+        <rdfs:label xml:lang="en">Tolerance</rdfs:label>
+        <rdfs:label xml:lang="zh">允许误差</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#TriggerCondition -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#TriggerCondition">
+        <rdfs:label xml:lang="en">Trigger Condition</rdfs:label>
+        <rdfs:label xml:lang="zh">触发条件</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- https://example.org/requirements-metamodel#Unit -->
+
+    <owl:Class rdf:about="https://example.org/requirements-metamodel#Unit">
+        <rdfs:label xml:lang="en">Unit</rdfs:label>
+        <rdfs:label xml:lang="zh">单位</rdfs:label>
+    </owl:Class>
+
+
+    <!-- Disjointness added from the current metamodel -->
+    <!-- Operation types -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Sampling"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ControlOutput"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Computation"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#CommandStorage"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Requirement levels -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#SystemRequirement"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#HardwareRequirement"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#DeviceRequirement"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#SoftwareRequirement"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Software levels -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#SoftwareHighLevelRequirement"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#SoftwareLowLevelRequirement"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Subjects -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#System"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Hardware"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Device"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Software"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Data kinds -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#DataObject"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#PhysicalQuantity"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Trigger kinds -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#TimeTrigger"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ResponseTrigger"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Internal/external triggers -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#InternalTrigger"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ExternalTrigger"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Units -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Frequency"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#TimeUnit"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Basis kinds -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Formula"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Algorithm"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Distinct non-requirement concepts -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#System"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Hardware"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Device"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Software"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Data"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ControlSignal"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Tolerance"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#SamplingAccuracy"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ResultDeviation"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Period"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#TimeError"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Unit"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Port"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Protocol"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ResponseTime"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Formula"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Algorithm"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Basis relation vs non-basis concepts -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#IORelation"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#System"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Hardware"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Device"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Software"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Data"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ControlSignal"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Tolerance"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#SamplingAccuracy"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ResultDeviation"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Period"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#TimeError"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Unit"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Port"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Protocol"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ResponseTime"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Trigger vs time concepts -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#TriggerCondition"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Period"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#TimeError"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#Unit"/>
+                <rdf:Description rdf:about="https://example.org/requirements-metamodel#ResponseTime"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+
+
+    <!-- SWRL rules with source comments -->
+    <swrl:Imp rdf:about="#R01">
+        <rdfs:label>R01</rdfs:label>
+        <rdfs:comment xml:lang="zh">在描述功能时，需要明确描述“主语”。【RULE-1】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#SystemRequirement"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasSubject"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#System"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R02">
+        <rdfs:label>R02</rdfs:label>
+        <rdfs:comment xml:lang="zh">在描述功能时，需要明确描述“主语”。【RULE-1】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#HardwareRequirement"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasSubject"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Hardware"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R03">
+        <rdfs:label>R03</rdfs:label>
+        <rdfs:comment xml:lang="zh">在描述功能时，需要明确描述“主语”。【RULE-1】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#DeviceRequirement"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasSubject"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Device"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R04">
+        <rdfs:label>R04</rdfs:label>
+        <rdfs:comment xml:lang="zh">在描述功能时，需要明确描述“主语”。【RULE-1】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#SoftwareRequirement"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasSubject"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Software"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R05">
+        <rdfs:label>R05</rdfs:label>
+        <rdfs:comment xml:lang="zh">在航空领域，功能需求分为响应式触发或周期性触发两种，因此至少需定义“触发条件”或“周期时间”中的一项。【RULE-16】</rdfs:comment>
+        <rdfs:comment xml:lang="zh">功能触发方式分为条件式触发与周期式触发两类，因此至少需定义“触发条件”或“发送周期”中的一项，以明确功能启动逻辑。【RULE-16】</rdfs:comment>
+        <rdfs:comment xml:lang="zh">功能触发方式分为响应式触发或周期性触发两种，因此至少需定义“触发条件”或“周期时间”中的一项。【RULE-16】</rdfs:comment>
+        <rdfs:comment xml:lang="zh">该类功能的触发需基于特定条件，因此必须定义“触发条件”，明确触发创建行为的具体输入条件。【RULE-16】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#AtomicRequirement"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasTrigger"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#TriggerCondition"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R06">
+        <rdfs:label>R06</rdfs:label>
+        <rdfs:comment xml:lang="zh">若'采样对象'是一个实际的物理量，例如温度、角度、速度、频率等，则需要说明'采样精度'；否则无需说明。【RULE-9、RULE-1、RULE-8】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#PhysicalQuantity"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Sampling"/>
+                        <swrl:argument1 rdf:resource="#b"/>
+                    </swrl:ClassAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                        <swrl:IndividualPropertyAtom>
+                            <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasData"/>
+                            <swrl:argument1 rdf:resource="#b"/>
+                            <swrl:argument2 rdf:resource="#a"/>
+                        </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                        <swrl:AtomList>
+                            <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasAccuracy"/>
+                                <swrl:argument1 rdf:resource="#b"/>
+                                <swrl:argument2 rdf:resource="#c"/>
+                            </swrl:IndividualPropertyAtom>
+                            </rdf:first>
+                            <rdf:rest>
+                            <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </rdf:rest>
+                        </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#SamplingAccuracy"/>
+                    <swrl:argument1 rdf:resource="#c"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R07">
+        <rdfs:label>R07</rdfs:label>
+        <rdfs:comment xml:lang="zh">软件级需求的'采样对象'通常为某个数据对象，不包括物理量，因此在软件级需求中无需描述'采样精度'。【RULE-4】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#DataObject"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Sampling"/>
+                        <swrl:argument1 rdf:resource="#b"/>
+                    </swrl:ClassAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                        <swrl:IndividualPropertyAtom>
+                            <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasData"/>
+                            <swrl:argument1 rdf:resource="#b"/>
+                            <swrl:argument2 rdf:resource="#a"/>
+                        </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                        <swrl:AtomList>
+                            <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasAccuracy"/>
+                                <swrl:argument1 rdf:resource="#b"/>
+                                <swrl:argument2 rdf:resource="#c"/>
+                            </swrl:IndividualPropertyAtom>
+                            </rdf:first>
+                            <rdf:rest>
+                            <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </rdf:rest>
+                        </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="http://www.w3.org/2002/07/owl#Nothing"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R08">
+        <rdfs:label>R08</rdfs:label>
+        <rdfs:comment xml:lang="zh">'周期时间'可用频率或时间定义，定义应包括单位与'时间误差'。【RULE-8、RULE-9】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#TimeTrigger"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasPeriod"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Period"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R09">
+        <rdfs:label>R09</rdfs:label>
+        <rdfs:comment xml:lang="zh">'周期时间'可用频率或时间定义，定义应包括单位与'时间误差'。【RULE-8、RULE-9】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#TimeTrigger"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasTimeError"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#TimeError"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R10">
+        <rdfs:label>R10</rdfs:label>
+        <rdfs:comment xml:lang="zh">'周期时间'可用频率或时间定义，定义应包括单位与'时间误差'。【RULE-8、RULE-9】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Period"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasUnit"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Unit"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R11">
+        <rdfs:label>R11</rdfs:label>
+        <rdfs:comment xml:lang="zh">在描述发送功能时，需明确“主语”“发送对象”（即发送内容）及“传输载体”（即信道），确保功能主体、核心内容与传输路径清晰。【RULE-1】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#ControlOutput"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#sends"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#ControlSignal"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R12">
+        <rdfs:label>R12</rdfs:label>
+        <rdfs:comment xml:lang="zh">仅当同一总线上存在多个设备时，才需说明接收方，以指示发送目标，通常使用IP地址、MAC地址等标识。若通过端口或引脚连接单个外部对象，则无需特意声明。【RULE-1】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#ControlOutput"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#sendsTo"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Device"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R13">
+        <rdfs:label>R13</rdfs:label>
+        <rdfs:comment xml:lang="zh">当‘发送内容’为物理量时，还必须明确其允许误差范围【RULE-9】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#ControlOutput"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasTolerance"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Tolerance"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R14">
+        <rdfs:label>R14</rdfs:label>
+        <rdfs:comment xml:lang="zh">在编写需求时，通常会根据计算目标预先确定计算参数，并将其作为输入的离散量。需求应明确说明其“计算依据”。对于系统、设备或软件高层需求，可通过引用相关公式或说明输入参数加以描述；对于硬件或软件低层需求，则应给出具体的计算公式，以支持验证工作的开展。【RULE-1、RULE-6】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasBasis"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#IORelation"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R15">
+        <rdfs:label>R15</rdfs:label>
+        <rdfs:comment xml:lang="zh">在编写需求时，通常会根据计算目标预先确定计算参数，并将其作为输入的离散量。需求应明确说明其“计算依据”。对于系统、设备或软件高层需求，可通过引用相关公式或说明输入参数加以描述；对于硬件或软件低层需求，则应给出具体的计算公式，以支持验证工作的开展。【RULE-1、RULE-6】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasInputData"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Data"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R16">
+        <rdfs:label>R16</rdfs:label>
+        <rdfs:comment xml:lang="zh">在描述计算/解算功能时，需要明确描述“主语”“目标量”。【RULE-1】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasOutputData"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Data"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R17">
+        <rdfs:label>R17</rdfs:label>
+        <rdfs:comment xml:lang="zh">若计算结果为一个物理量，则需明确计算结果的“精度”。精度通常以绝对误差或相对误差的形式呈现，且必须标注单位；若计算结果并非物理量，则无需加以说明 。【RULE-9、RULE-8、RULE-4】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasResultDeviation"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                        <swrl:argument2 rdf:resource="#b"/>
+                    </swrl:IndividualPropertyAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#ResultDeviation"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R18">
+        <rdfs:label>R18</rdfs:label>
+        <rdfs:comment xml:lang="zh">在编写需求时，通常会根据计算目标预先确定计算参数，并将其作为输入的离散量。需求应明确说明其“计算依据”。对于系统、设备或软件高层需求，可通过引用相关公式或说明输入参数加以描述；对于硬件或软件低层需求，则应给出具体的计算公式，以支持验证工作的开展。【RULE-1、RULE-6】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#HardwareRequirement"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                    </swrl:ClassAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                        <swrl:IndividualPropertyAtom>
+                            <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasBasis"/>
+                            <swrl:argument1 rdf:resource="#a"/>
+                            <swrl:argument2 rdf:resource="#b"/>
+                        </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                        <swrl:AtomList>
+                            <rdf:first>
+                            <swrl:ClassAtom>
+                                <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Algorithm"/>
+                                <swrl:argument1 rdf:resource="#b"/>
+                            </swrl:ClassAtom>
+                            </rdf:first>
+                            <rdf:rest>
+                            <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </rdf:rest>
+                        </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="http://www.w3.org/2002/07/owl#Nothing"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R19">
+        <rdfs:label>R19</rdfs:label>
+        <rdfs:comment xml:lang="zh">在编写需求时，通常会根据计算目标预先确定计算参数，并将其作为输入的离散量。需求应明确说明其“计算依据”。对于系统、设备或软件高层需求，可通过引用相关公式或说明输入参数加以描述；对于硬件或软件低层需求，则应给出具体的计算公式，以支持验证工作的开展。【RULE-1、RULE-6】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#SoftwareLowLevelRequirement"/>
+                        <swrl:argument1 rdf:resource="#a"/>
+                    </swrl:ClassAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                        <swrl:IndividualPropertyAtom>
+                            <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasBasis"/>
+                            <swrl:argument1 rdf:resource="#a"/>
+                            <swrl:argument2 rdf:resource="#b"/>
+                        </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                        <swrl:AtomList>
+                            <rdf:first>
+                            <swrl:ClassAtom>
+                                <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Algorithm"/>
+                                <swrl:argument1 rdf:resource="#b"/>
+                            </swrl:ClassAtom>
+                            </rdf:first>
+                            <rdf:rest>
+                            <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </rdf:rest>
+                        </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="http://www.w3.org/2002/07/owl#Nothing"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R20">
+        <rdfs:label>R20</rdfs:label>
+        <rdfs:comment xml:lang="zh">若计算结果为一个物理量，则需明确计算结果的“精度”。精度通常以绝对误差或相对误差的形式呈现，且必须标注单位；若计算结果并非物理量，则无需加以说明 。【RULE-9、RULE-8、RULE-4】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#PhysicalQuantity"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+                        <swrl:argument1 rdf:resource="#b"/>
+                    </swrl:ClassAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                        <swrl:IndividualPropertyAtom>
+                            <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasOutputData"/>
+                            <swrl:argument1 rdf:resource="#b"/>
+                            <swrl:argument2 rdf:resource="#a"/>
+                        </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                        <swrl:AtomList>
+                            <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasResultDeviation"/>
+                                <swrl:argument1 rdf:resource="#b"/>
+                                <swrl:argument2 rdf:resource="#c"/>
+                            </swrl:IndividualPropertyAtom>
+                            </rdf:first>
+                            <rdf:rest>
+                            <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </rdf:rest>
+                        </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#ResultDeviation"/>
+                    <swrl:argument1 rdf:resource="#c"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+    <swrl:Imp rdf:about="#R21">
+        <rdfs:label>R21</rdfs:label>
+        <rdfs:comment xml:lang="zh">若计算结果为一个物理量，则需明确计算结果的“精度”。精度通常以绝对误差或相对误差的形式呈现，且必须标注单位；若计算结果并非物理量，则无需加以说明 。【RULE-9、RULE-8、RULE-4】</rdfs:comment>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#DataObject"/>
+                    <swrl:argument1 rdf:resource="#a"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <swrl:AtomList>
+                    <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="https://example.org/requirements-metamodel#Computation"/>
+                        <swrl:argument1 rdf:resource="#b"/>
+                    </swrl:ClassAtom>
+                    </rdf:first>
+                    <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                        <swrl:IndividualPropertyAtom>
+                            <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasOutputData"/>
+                            <swrl:argument1 rdf:resource="#b"/>
+                            <swrl:argument2 rdf:resource="#a"/>
+                        </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                        <swrl:AtomList>
+                            <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="https://example.org/requirements-metamodel#hasResultDeviation"/>
+                                <swrl:argument1 rdf:resource="#b"/>
+                                <swrl:argument2 rdf:resource="#c"/>
+                            </swrl:IndividualPropertyAtom>
+                            </rdf:first>
+                            <rdf:rest>
+                            <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                            </rdf:rest>
+                        </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                    </rdf:rest>
+                </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                <swrl:ClassAtom>
+                    <swrl:classPredicate rdf:resource="http://www.w3.org/2002/07/owl#Nothing"/>
+                    <swrl:argument1 rdf:resource="#b"/>
+                </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                <rdf:Description rdf:about="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+
+    <swrl:Variable rdf:about="#a"/>
+    <swrl:Variable rdf:about="#b"/>
+    <swrl:Variable rdf:about="#c"/>
+</rdf:RDF>
+
+
+
+<!-- Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi -->
+

@@ -1,691 +1,734 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-let meta,
-  result,
+const debugView = new URLSearchParams(location.search).get("debug") === "1";
+document.body.classList.toggle("debug-view", debugView);
+for (const id of ["panel", "openPanel", "modeControl", "debugFooter"])
+  $(id).hidden = !debugView;
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+const iconPaths = {
+  plus: "M12 5v14M5 12h14",
+  close: "M6 6l12 12M18 6L6 18",
+  check: "M4 12l5 5L20 6",
+  up: "M12 20V4M5 11l7-7 7 7",
+  down: "M6 9l6 6 6-6",
+  chevron: "M9 6l6 6-6 6",
+  panel: "M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M15 4v16",
+  panelLeft: "M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16",
+  chat: "M4 5h16v11H9l-5 4zM8 9h8M8 12h6",
+  refresh: "M20 4v6h-6M20 10a8.5 8.5 0 1 0-.8 6",
+  arrow: "M5 18 18 5M7 5h11v11",
+  nodes: "M3 3h6v6H3zM15 3h6v6h-6zM9 15h6v6H9zM6 9v3h12V9M12 12v3",
+  sliders:
+    "M4 7h8m4 0h4M4 17h4m4 0h8M16 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9.5 9a2.5 2.5 0 1 1 4.4 1.7C13 11.7 12 11.8 12 14m0 3h.01",
+  folder:
+    "M3 7V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18",
+  recv: "M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4",
+  send: "M12 15V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4",
+  shield:
+    "M12 2c3 2 6 3 8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5c2 0 5-1 8-3M8 12l3 3 5-6",
+  scan: "M8 3H4v5m12-5h4v5M4 16v5h4m12-5v5h-4M3 12h18M9 8h6M9 16h6",
+  pen: "M5 16l12-12q1-1 2 0l1 1q1 1 0 2L8 19l-5 2 2-5m10-10 3 3M14 20h7",
+  cube: "M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5",
+  formula: "M17 4h-4q-2 0-2.5 3l-3 11q-.5 2-3 2H3M6 10h9m-2 5 6 6m0-6-6 6",
+  rules: "M3 6l2 2 3-4M11 6h10M3 13l2 2 3-4m3 2h10M3 20h5m3 0h10",
+  template: "M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h5",
+};
+function icon(name) {
+  const ns = "http://www.w3.org/2000/svg",
+    svg = document.createElementNS(ns, "svg");
+  for (const [k, v] of Object.entries({
+    class: "ic",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "1.8",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true",
+  }))
+    svg.setAttribute(k, v);
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", iconPaths[name]);
+  svg.append(path);
+  return svg;
+}
+document
+  .querySelectorAll("[data-icon]")
+  .forEach((n) => n.replaceWith(icon(n.dataset.icon)));
+function button(label, fn, cls) {
+  const b = el("button", label, cls);
+  b.type = "button";
+  b.onclick = fn;
+  return b;
+}
+function tile(symbol, cls = "") {
+  const t = el("span", undefined, "tile " + cls);
+  t.append(icon(symbol));
+  return t;
+}
+function paragraph(text) {
+  return el("p", text);
+}
+function optionSelect(items, value) {
+  const s = el("select");
+  for (const [id, label] of items) s.add(new Option(label, id));
+  s.value = value;
+  if (s.selectedIndex < 0) s.selectedIndex = 0;
+  return s;
+}
+function labelled(name, input) {
+  const label = el("label", name);
+  label.append(input);
+  return label;
+}
+function dialog(title, ...content) {
+  $("title").textContent = title;
+  $("body").replaceChildren(...content);
+  $("foot").replaceChildren();
+  if (!$("dialog").open) $("dialog").showModal();
+}
+function closeDialog() {
+  $("dialog").close();
+}
+$("close").onclick = closeDialog;
+$("dialog").addEventListener("click", (e) => {
+  if (e.target === $("dialog")) {
+    const r = $("dialog").getBoundingClientRect();
+    if (
+      e.clientX < r.left ||
+      e.clientX > r.right ||
+      e.clientY < r.top ||
+      e.clientY > r.bottom
+    )
+      closeDialog();
+  }
+});
+function panel(open) {
+  document.body.classList.toggle("showSide", open);
+  document.body.classList.toggle("collapsed", !open);
+}
+$("closePanel").onclick = $("veil").onclick = () => panel(false);
+$("openPanel").onclick = () => panel(true);
+const mobileHistory = matchMedia("(max-width: 720px)");
+function showHistory(open, restoreFocus = false) {
+  const visible = open && mobileHistory.matches;
+  document.body.classList.toggle("history-open", visible);
+  $("openHistory").setAttribute("aria-expanded", String(visible));
+  $("historyVeil").hidden = !visible;
+  $("chatSidebar").inert = mobileHistory.matches && !visible;
+  $("main").inert = visible;
+  if (visible) $("closeHistory").focus();
+  else if (restoreFocus) $("openHistory").focus();
+}
+$("openHistory").onclick = () => showHistory(true);
+$("closeHistory").onclick = $("historyVeil").onclick = () => showHistory(false, true);
+mobileHistory.addEventListener("change", () => showHistory(false));
+showHistory(false);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || $("dialog").open) return;
+  if (document.body.classList.contains("history-open")) showHistory(false, true);
+  else if (document.body.classList.contains("showSide")) panel(false);
+});
+let meta = null,
   busy = false,
-  previewVersion = 0,
-  inputVersion = 0,
-  currentInput,
-  ready = false,
-  activeTurn;
-const fileKeys = ["templateFileId", "rulesFileId", "ontologyFileId"];
-const evidenceKeys = ["stateKind", "followupFor", "followupSource", "followupDefinition",
-  "stateFor", "stateSource", "stateDefinition"];
-
-function selectedFiles() {
-  return Object.fromEntries(fileKeys.map((key) => [key, $(key).value]));
-}
-function invalidate() {
-  inputVersion++;
-  currentInput = undefined;
-  if (!activeTurn) return;
-  $("generate").disabled = true;
-  $("generationStatus").textContent = "输入已变更，请重新分析后生成。";
-  if (busy && !result) turnStatus("输入已变更，请重新分析。");
-}
-function setSubmit() {
-  $("analyze").disabled = busy || !ready;
-}
-function preview(data) {
-  Object.assign(meta, data);
-  $("examples").replaceChildren(new Option("载入示例", ""));
-  const cards = meta.examples.map((ex, i) => {
-    $("examples").add(new Option(ex.name, String(i)));
-    const button = el("button", undefined, "sample-card");
-    button.append(el("strong", ex.name), el("span", ex.text));
-    button.onclick = () => loadExample(i);
-    return button;
-  });
-  $("sampleCards").replaceChildren(...cards);
-  $("samplePanel").hidden = !cards.length;
-  showLibrary();
-}
-function knowledgeStatus(message) {
-  $("knowledgeStatus").textContent = message;
-  $("knowledgeStatus").classList.toggle("error", Boolean(message));
-  feedback(message, Boolean(message));
-}
-async function updateKnowledge() {
-  const version = ++previewVersion;
-  invalidate();
-  ready = false;
-  setSubmit();
-  $("selectionSummary").textContent = "正在核对知识文件";
-  knowledgeStatus("");
-  const files = selectedFiles();
-  const preferred = $("templateId").value;
-  $("downloadOntology").href = "/api/ontology?" + new URLSearchParams(files);
-  try {
-    const response = await fetch("/api/knowledge", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({...files, templateId: preferred || undefined}),
-    });
-    const data = await response.json();
-    if (version !== previewVersion) return;
-    if (!response.ok) throw Error(data.error.message);
-    const select = $("templateId");
-    select.replaceChildren();
-    const enabled = data.catalog.filter((item) => item.enabled);
-    if (enabled.length) select.add(new Option("自动识别", "auto"));
-    data.catalog.forEach((item) => {
-      const option = new Option(item.label + (item.enabled ? "" : "（不可用）"), item.id);
-      option.disabled = !item.enabled;
-      select.add(option);
-    });
-    select.value = enabled.some((item) => item.id === preferred) || (enabled.length && preferred === "auto")
-      ? preferred : (enabled[0]?.id || "");
-    if (!data.preview && enabled.length) {
-      await updateKnowledge();
-      return;
-    }
-    ready = Boolean(data.preview);
-    const item = enabled.find((option) => option.id === select.value) || enabled[0];
-    const label = item?.label;
-    const mode = select.value === "auto" ? "自动识别" : label;
-    $("analysisTitle").textContent = mode ? mode + "需求分析" : "航电需求分析";
-    $("selectionSummary").textContent = mode ? "需求模板  " + mode : "请选择兼容的知识文件";
-    $("templateCardTitle").textContent = label ? label + "模板" : "需求模板";
-    $("templateCardId").textContent = item?.id || "";
-    $("templateCardSummary").textContent = data.preview?.template || "请选择兼容的知识文件。";
-    $("samplingEvidence").hidden = item?.id !== "T_Sampling";
-    $("sendContext").hidden = item?.id !== "T_Send";
-    if (ready) {
-      preview(data.preview);
-    } else {
-      $("examples").replaceChildren(new Option("载入示例", ""));
-      $("samplePanel").hidden = true;
-      $("libraryBody").replaceChildren(el("p", "请选择兼容的知识文件。"));
-      knowledgeStatus(data.issues.join("；") || "当前组合没有可用模板。");
-    }
-  } catch (err) {
-    if (version === previewVersion) {
-      $("selectionSummary").textContent = "知识文件未加载";
-      $("samplePanel").hidden = true;
-      knowledgeStatus(err.message);
-    }
-  } finally {
-    if (version === previewVersion) setSubmit();
-  }
-}
-
-const el = (tag, text, cls) => {
-  const n = document.createElement(tag);
-  if (text !== undefined) n.textContent = text;
-  if (cls) n.className = cls;
-  return n;
+  loading = false,
+  context = {},
+  stages = {},
+  plans = {},
+  loadedAgents = [],
+  conversation = [],
+  past = [];
+const statuses = {
+  running: "执行中",
+  done: "已完成",
+  error: "出错",
+  skipped: "已跳过",
+  waiting: "等待中",
 };
-function badge(state) {
-  return el(
-    "span",
-    state,
-    "badge " +
-      ({
-        不满足: "bad",
-        待判定: "wait",
-        不适用: "na",
-        未提取: "na",
-        检查未完成: "bad",
-      }[state] || ""),
-  );
+function feedback(message, error = false) {
+  $("feedback").textContent = message;
+  $("feedback").classList.toggle("error", error);
 }
-function table(headers, rows) {
-  const t = el("table"),
-    h = el("thead"),
-    tr = el("tr"),
-    b = el("tbody");
-  headers.forEach((v) => tr.append(el("th", v)));
-  h.append(tr);
-  t.append(h, b);
-  rows.forEach((cols) => {
-    const row = el("tr");
-    for (const v of cols) {
-      const td = el("td");
-      typeof v === "object" ? td.append(v) : (td.textContent = v);
-      row.append(td);
-    }
-    b.append(row);
-  });
-  const wrapper = el("div", undefined, "table-wrap");
-  wrapper.append(t);
-  return wrapper;
+function updateControls() {
+  const lock = busy || loading;
+  for (const id of [
+    "refresh",
+    "mode",
+    "newChat",
+    "context",
+    "switch",
+  ])
+    $(id).disabled = lock;
+  for (const item of $("history").querySelectorAll("button")) item.disabled = lock;
+  $("send").disabled = lock || !meta;
+  if ($("templateSelector")) $("templateSelector").disabled = lock;
+  $("sentence").readOnly = busy;
+  $("modeLabel").textContent = $("mode").selectedOptions[0].text;
+  $("refresh").classList.toggle("loading", loading);
+  const count = Object.values(context).filter(Boolean).length;
+  $("ctxNumber").textContent = count ? String(count) : "";
 }
-function feedback(text, error = false) {
-  $("feedback").textContent = text;
-  $("feedback").className = error ? "error" : "";
+function resize() {
+  const box = $("sentence");
+  box.style.height = "auto";
+  box.style.height = Math.min(218, box.scrollHeight) + "px";
+  $("count").textContent = box.value.length ? box.value.length + " / 1600" : "";
 }
-function work(show) {
-  $("work").hidden = !show;
-  $("library").hidden = show;
-  $("workNav").classList.toggle("selected", show);
-  $("templateNav").classList.toggle("selected", !show);
-  $("workNav").setAttribute("aria-current", show ? "page" : "false");
-  $("templateNav").setAttribute("aria-current", show ? "false" : "page");
-}
-$("workNav").onclick = () => work(true);
-$("templateNav").onclick = () => work(false);
-$("openKnowledge").onclick = () => $("knowledge").showModal();
-$("openContext").onclick = () => $("background").showModal();
-$("viewTemplate").onclick = () => {
-  $("knowledge").close();
-  work(false);
-  $("libraryTitle").setAttribute("tabindex", "-1");
-  $("libraryTitle").focus();
-};
-function length() {
-  const input = $("sentence");
-  $("length").textContent = input.value.length + " / 1600";
-  input.style.height = "";
-  input.style.height = Math.min(input.scrollHeight, 144) + "px";
-}
-$("sentence").oninput = () => { length(); invalidate(); };
-for (const key of ["topology", "multiplicity", "complete", "extra", ...evidenceKeys]) {
-  $(key).addEventListener("input", invalidate);
-}
-for (const key of fileKeys) $(key).onchange = () => {
-  $("preset").value = "";
-  updateKnowledge();
-};
-$("templateId").onchange = updateKnowledge;
-$("preset").onchange = () => {
-  const preset = meta.presets.find((item) => item.id === $("preset").value);
-  if (!preset) return;
-  for (const key of fileKeys) $(key).value = preset[key];
-  $("templateId").replaceChildren();
-  updateKnowledge();
-};
-$("examples").onchange = () => {
-  if ($("examples").value === "") return;
-  loadExample(Number($("examples").value));
-};
-function resetContext(context = {}) {
-  for (const key of ["topology", "multiplicity", ...evidenceKeys]) $(key).value = context[key] || "";
-  $("complete").checked = Boolean(context.complete);
-  const extra = Object.fromEntries(Object.entries(context).filter(([key]) =>
-    !["topology", "multiplicity", "complete", ...evidenceKeys].includes(key)));
-  $("extra").value = Object.keys(extra).length ? JSON.stringify(extra) : "";
-}
-function loadExample(index) {
-  const ex = meta.examples[index];
-  if (!ex) return;
-  invalidate();
-  $("sentence").value = ex.text;
-  $("examples").value = "";
-  resetContext(ex.context);
-  length();
-  feedback("已载入示例及其工程上下文。");
+$("sentence").addEventListener("input", resize);
+function draft(text, ctx) {
+  if (busy) return;
+  context = { ...ctx };
+  $("sentence").value = text;
+  resize();
   $("sentence").focus();
+  updateControls();
+  feedback("");
 }
-function showLibrary() {
-  const box = $("libraryBody");
-  box.replaceChildren(
-    el("h2", "需求模板"),
-    el("div", meta.template, "quote"),
-    el(
-      "p",
-      Object.entries(meta.notation)
-        .map(([mark, meaning]) => mark + " " + meaning)
-        .join("　"),
-      "muted",
-    ),
-    el("h3", "触发场景"),
-    table(
-      ["场景模板", "表达方式"],
-      meta.variants.map((v) => [v.id, v.surface]),
-    ),
-    el("h3", "模板要素"),
-    table(
-      ["字段", "类型", "出现条件", "填写要求"],
-      meta.fields.map((f) => [
-        f.label,
-        f.valueType,
-        { required: "必填", optional: "可选", conditional: "条件必填" }[
-          f.presence
-        ],
-        f.definition,
-      ]),
-    ),
-    el("h3", "已加载的业务规则"),
-    table(
-      ["编号", "检查内容"],
-      meta.rules.map((r) => [r.id, r.title]),
-    ),
-    el("h3", "SWRL 规则"),
-    table(["编号", "表达式"], meta.swrlRules.map((rule) => [rule.id, el("code", rule.expression)])),
-  );
+function showExamples() {
+  $("examples").replaceChildren();
+  meta.examples.forEach((ex, i) => {
+    const card = button("", () => draft(ex.text, ex.context), "example");
+    const row = el("div", undefined, "row");
+    const kind = ex.name?.includes("接收")
+      ? "recv"
+      : ex.name?.includes("完整")
+        ? "shield"
+        : "send";
+    row.append(
+      tile(kind, { recv: "", shield: "green", send: "purple" }[kind]),
+      icon("arrow"),
+    );
+    const excerpt =
+      ex.text.split(/[，。]/).find((part) => part.includes("协议")) || ex.text;
+    const preview = excerpt.includes("协议")
+      ? "…" + excerpt.slice(Math.max(0, excerpt.indexOf("协议") - 4)) + "…"
+      : excerpt;
+    card.append(
+      row,
+      el("strong", ex.name || "示例 " + (i + 1)),
+      paragraph(preview),
+    );
+    card.title = ex.text;
+    $("examples").append(card);
+  });
 }
-async function init() {
-  try {
-    const resp = await fetch("/api/meta");
-    meta = await resp.json();
-    if (!resp.ok) throw Error("服务不可用");
-    $("health").textContent = [meta.model.model, meta.model.message].filter(Boolean).join(" / ");
-    $("health").classList.toggle("off", meta.model.ready === false);
-    for (const key of fileKeys) {
-      for (const item of meta.knowledgeFiles[key]) $(key).add(new Option(item.label, item.id));
-      $(key).value = meta.selection[key];
-    }
-    for (const preset of meta.presets) $("preset").add(new Option(preset.label, preset.id));
-    $("preset").value = "send";
-    await updateKnowledge();
-  } catch (err) {
-    $("health").textContent = "服务未连接";
-    $("health").classList.add("off");
-    $("selectionSummary").textContent = "知识文件未加载";
-    feedback("加载工作台失败：" + err.message, true);
-  }
-}
-function highlight(box, text, e) {
-  const chars = Array.from(text);
-  box.replaceChildren(
-    document.createTextNode(chars.slice(0, e.start).join("")),
-    el("mark", chars.slice(e.start, e.end).join("")),
-    document.createTextNode(chars.slice(e.end).join("")),
-  );
-}
-function groupRule(item) {
-  const d = el("div", undefined, "rule"),
-    line = el("div", undefined, "line"),
-    label = el("strong");
-  label.append(el("code", item.id), document.createTextNode(item.title));
-  line.append(label, badge(item.status));
-  d.append(line);
-  if (item.advice) d.append(el("p", item.advice));
-  return d;
-}
-function paint(box, data, tab) {
-  const result = data;
-  box.replaceChildren();
-  if (tab === "fields") {
-    const quote = el("div", result.text, "quote");
-    box.append(quote);
-    const rows = result.fields.map((f) => {
-      const e = f.evidence;
-      let val = "—";
-      if (e) {
-        val = el("button", e.text, "fieldpick");
-        val.title = "定位原句 [" + e.start + ", " + e.end + ")";
-        val.onclick = () => highlight(quote, result.text, e);
-      }
-      let instance = "—";
-      if (f.individual) {
-        instance = el("details", undefined, "instance");
-        instance.append(
-          el("summary", f.individual.types.join(" / ") || "个体"),
-          el("code", f.individual.iri),
-        );
-      }
-      return [f.label, val, f.type, instance, e ? e.source : (f.evidenceStatus || "未提取")];
-    });
-    box.append(table(["模板字段", "原文取值", "模板类型", "本体实例", "证据来源"], rows));
-    if (result.rejected.length) {
-      box.append(
-        el(
-          "p",
-          "有 " +
-            result.rejected.length +
-            " 项模型候选因无法定位或与字段定义不符，未写入实例。",
-          "muted",
-        ),
-      );
-    }
-  } else if (tab === "rules") {
-    if (!result.rules.length) {
-      box.append(el("p", result.scope));
-      return;
-    }
-    const order = ["不满足", "待判定", "满足", "不适用"];
-    for (const state of order) {
-      const items = result.rules.filter((r) => r.status === state);
-      if (!items.length) continue;
-      const d = el("details");
-      d.open =
-        state === "不满足" || state === "待判定" || state === result.overall;
-      d.append(el("summary", state + " · " + items.length + " 项"));
-      items.forEach((r) => d.append(groupRule(r)));
-      box.append(d);
-    }
-  } else if (tab === "owl") {
-    if (!result.owl) {
-      box.append(el("p", result.scope));
-      return;
-    }
-    const o = result.owl;
-    const label = {
-      consistent: "OWL 一致性检查通过",
-      inconsistent: "OWL 本体不一致",
-      error: "本体推理未完成",
-    }[o.status];
-    box.append(
-      el("h3", label),
+function updatePanel() {
+  if (!meta || !debugView) return;
+  const wf = meta.workflow;
+  const count = wf.nodes.filter((n) => stages[n.id]?.status === "done").length;
+  const skipped = Object.values(stages).filter(
+    (s) => s.status === "skipped",
+  ).length;
+  $("progress").textContent = skipped
+    ? count + " 已完成 · " + skipped + " 已跳过"
+    : Object.keys(stages).length
+      ? count + " / " + wf.nodes.length + " 已完成"
+      : "等待审查";
+  $("tracker").replaceChildren();
+  for (const n of wf.nodes) {
+    const current = stages[n.id] || { status: "waiting" };
+    const row = el("div", undefined, "stage " + current.status);
+    row.dataset.node = n.id;
+    const dot = el("span", undefined, "dot");
+    if (["done", "error"].includes(current.status))
+      dot.append(icon(current.status === "done" ? "check" : "close"));
+    row.append(dot, el("span", n.label));
+    if (
+      n.after.length &&
+      wf.nodes.some(
+        (other) => other !== n && other.after.join() === n.after.join(),
+      )
+    )
+      row.append(el("span", "并行", "parallel"));
+    row.append(
       el(
-        "p",
-        o.message ||
-          (result.rules.some((rule) => rule.status === "不满足")
-            ? "HermiT 判定本体与当前实例的断言可以同时成立。原文仍有业务规则未通过，请查看「业务规则」。"
-            : "HermiT 判定本体与当前实例的断言可以同时成立。原文字段是否写全，请查看「业务规则」。"),
-        "muted",
+        "em",
+        current.status === "error"
+          ? "出错"
+          : current.elapsed != null
+            ? current.elapsed + " s"
+            : current.status === "waiting"
+              ? ""
+              : statuses[current.status],
       ),
     );
-    if (o.conclusions?.length)
-      box.append(
-        table(
-          ["推理类别", "推得的结论", "相关规则"],
-          o.conclusions.map((c) => [
-            c.swrl ? "SWRL" : "OWL",
-            c.label + " · " + c.id,
-            (c.relatedRules || []).join("、"),
-          ]),
-        ),
-      );
-  } else {
-    box.append(
-      el("h3", "模型原始 JSON"),
-      el("pre", JSON.stringify(result.raw, null, 2)),
-    );
-    if (result.turtle) {
-      const r = el("div", undefined, "toolrow");
-      r.append(el("h3", "实例断言 · Turtle"));
-      const a = el("a", "导出实例与本体 ↓", "subbutton");
-      a.href = result.exportUrl;
-      r.append(a);
-      box.append(r, el("p", result.iri, "muted"), el("pre", result.turtle));
-    }
+    $("tracker").append(row);
   }
-}
-function prepareTabs(strip, box, data, key) {
-  const buttons = [...strip.querySelectorAll("button")];
-  box.id ||= key + "-content";
-  function select(name) {
-    for (const button of buttons) {
-      const selected = button.dataset.tab === name;
-      button.classList.toggle("on", selected);
-      button.setAttribute("aria-selected", String(selected));
-      button.tabIndex = selected ? 0 : -1;
-      if (selected) box.setAttribute("aria-labelledby", button.id);
-    }
-    paint(box, data, name);
-  }
-  buttons.forEach((button, index) => {
-    button.id = key + "-" + button.dataset.tab;
-    button.setAttribute("aria-controls", box.id);
-    button.onclick = () => select(button.dataset.tab);
-    button.onkeydown = (event) => {
-      const next = ({
-        ArrowRight: (index + 1) % buttons.length,
-        ArrowLeft: (index + buttons.length - 1) % buttons.length,
-        Home: 0,
-        End: buttons.length - 1,
-      })[event.key];
-      if (next === undefined) return;
-      event.preventDefault();
-      buttons[next].focus();
-      select(buttons[next].dataset.tab);
-    };
-  });
-  select("fields");
-  return select;
-}
-function turnStatus(message = "", error = false) {
-  const node = $("turnStatus");
-  node.textContent = message;
-  node.hidden = !message;
-  node.classList.toggle("error", error);
-}
-function scrollToTurn(node) {
-  node.scrollIntoView({
-    block: "start",
-    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-  });
-}
-function archiveTurn() {
-  if (!activeTurn) return;
-  const article = el("article", undefined, "turn");
-  const user = $("results").querySelector(".user-message").cloneNode(true);
-  user.removeAttribute("id");
-  user.querySelector("p").removeAttribute("id");
-  user.querySelector("button").remove();
-  const assistant = el("div", undefined, "assistant-message");
-  const head = $("results").querySelector(".assistant-head").cloneNode(true);
-  head.querySelector("small").removeAttribute("id");
-  assistant.append(head);
-  if (result) {
-    const verdict = $("verdict").cloneNode(true);
-    verdict.removeAttribute("id");
-    verdict.classList.add("archived-verdict");
-    const details = el("details", undefined, "archived-review");
-    const tabs = $("review").querySelector(".tabs").cloneNode(true);
-    const body = el("div", undefined, "resultbody");
-    body.setAttribute("role", "tabpanel");
-    body.tabIndex = 0;
-    const select = prepareTabs(tabs, body, result, activeTurn.key);
-    const suggestion = verdict.querySelector("button");
-    if (suggestion) suggestion.onclick = () => { details.open = true; select("rules"); };
-    details.append(el("summary", "查看分析明细"), tabs, body);
-    assistant.append(verdict, details);
-    if (!$("generated").hidden) {
-      const generated = el("div", undefined, "archived-sentence");
-      generated.append(el("strong", "生成的规范需求"), el("p", $("generated").value));
-      assistant.append(generated);
-    }
-  } else {
-    const status = $("turnStatus").cloneNode(true);
-    status.removeAttribute("id");
-    status.removeAttribute("role");
-    assistant.append(status);
-  }
-  article.append(user, assistant);
-  $("transcript").append(article);
-  activeTurn.element = article;
-}
-function beginTurn(text) {
-  archiveTurn();
-  result = undefined;
-  currentInput = undefined;
-  const entry = {key: "turn-" + ($("turnList").children.length + 1), element: $("results")};
-  const item = el("li");
-  const button = el("button", text.replace(/\s+/g, " "));
-  button.onclick = () => { work(true); scrollToTurn(entry.element); };
-  item.append(button);
-  $("turnList").append(item);
-  $("history").hidden = false;
-  activeTurn = entry;
-  $("submittedText").textContent = text;
-  $("runInfo").textContent = "";
-  $("empty").hidden = true;
-  $("results").hidden = false;
-  $("output").hidden = true;
-  $("generation").hidden = true;
-  $("generated").value = "";
-  $("generated").hidden = true;
-  $("copyGenerated").hidden = true;
-  scrollToTurn($("results"));
-}
-$("editSentence").onclick = () => {
-  const input = $("sentence");
-  if (input.value !== $("submittedText").textContent) {
-    input.value = $("submittedText").textContent;
-    length();
-    invalidate();
-  }
-  input.focus();
-  input.select();
-};
-$("newChat").onclick = () => {
-  activeTurn = undefined;
-  invalidate();
-  result = undefined;
-  $("history").hidden = true;
-  $("turnList").replaceChildren();
-  $("transcript").replaceChildren();
-  $("empty").hidden = false;
-  $("results").hidden = true;
-  $("sentence").value = "";
-  $("examples").value = "";
-  resetContext();
-  feedback("");
-  work(true);
-  length();
-  $("sentence").focus();
-};
-function draw() {
-  turnStatus();
-  $("output").hidden = false;
-  $("runInfo").textContent =
-    [result.templateLabel, ...(result.templates || [])].filter(Boolean).join(" / ") + "  ·  " + result.elapsed + " s";
-  const v = $("verdict");
-  v.replaceChildren();
-  v.className =
-    result.overall === "不满足"
-      ? "issue"
-      : result.overall === "满足"
-        ? ""
-        : "pending";
-  v.append(el("strong", result.overall + "　"));
-  const failures = result.rules.filter((x) => x.status === "不满足"),
-    pending = result.rules.filter((x) => x.status === "待判定");
-  v.append(
-    document.createTextNode(
-      result.scope ||
-        "业务规则 " +
-          failures.length +
-          " 项不满足，" +
-          pending.length +
-          " 项待判定。",
+  const expanded = new Set(
+    [...$("agents").querySelectorAll("details[open]")].map(
+      (n) => n.dataset.agent,
     ),
   );
-  const first = failures[0] || pending[0];
-  const select = prepareTabs($("review").querySelector(".tabs"), $("content"), result, "current");
-  if (first) {
-    v.append(el("p", first.advice));
-    const btn = el("button", "查看全部检查与补充建议", "linkText");
-    btn.onclick = () => select("rules");
-    v.append(btn);
-  }
-  if (result.owl?.status === "error") v.append(el("p", result.owl.message));
-  $("generation").hidden = false;
-  $("generate").disabled = !result.generationUrl;
-  $("generationStatus").textContent = result.generationIssue ||
-    (result.generationUrl ? "" : "复查通过后可生成规范需求。");
-  scrollToTurn($("results"));
+  $("agents").replaceChildren();
+  const multi = $("mode").value === "agents";
+  $("agentCount").textContent = multi
+    ? loadedAgents.length
+      ? loadedAgents.length + " 个已加载"
+      : wf.agents.length + " 个已配置"
+    : "直接审查";
+  wf.agents.forEach((agent, i) => {
+    const d = el("details", undefined, "agent");
+    d.dataset.agent = agent.id;
+    d.open = expanded.has(agent.id);
+    const s = el("summary"),
+      node = wf.nodes.find((n) => n.agent === agent.id);
+    const phase = stages[node.id]?.status,
+      plan = plans[agent.id];
+    let state = loadedAgents.includes(agent.id) ? "已加载" : "已配置";
+    if (phase)
+      state = phase === "running" && !plan ? "规划中" : statuses[phase];
+    s.append(
+      tile(["scan", "shield", "pen"][i], ["", "purple", "green"][i]),
+      el("span", agent.name),
+      el("small", multi ? state : "未启用"),
+      icon("chevron"),
+    );
+    const b = el("div", undefined, "agentBody");
+    b.append(paragraph(agent.description));
+    if (plan) {
+      b.append(el("strong", "本轮任务计划"));
+      const list = el("ul");
+      for (const name of plan.steps) {
+        const step = plan.tools[name] || { status: "waiting" };
+        const label =
+          wf.tools[name] +
+          (plan.suggested.includes(name) ? "" : "（必做补入）");
+        list.append(
+          el(
+            "li",
+            label + " · " + (step.detail || statuses[step.status]),
+            step.status,
+          ),
+        );
+      }
+      b.append(list);
+    }
+    b.append(
+      el("strong", "规划指令"),
+      paragraph(agent.instructions),
+      el("strong", "可用工具"),
+      paragraph(agent.tools.map((k) => wf.tools[k]).join("、")),
+      paragraph("模型 · " + meta.model.model),
+    );
+    d.append(s, b);
+    $("agents").append(d);
+  });
 }
-async function submit() {
-  if (busy || !ready) return;
-  const text = $("sentence").value.trim();
-  if (!text) {
-    feedback("请先输入一条需求。", true);
+function resetStages() {
+  stages = {};
+  plans = {};
+  loadedAgents = [];
+  updatePanel();
+}
+$("mode").onchange = () => {
+  resetStages();
+  updateControls();
+};
+function handleProgress(e) {
+  if (e.type === "node") stages[e.node] = e;
+  if (e.type === "plan") plans[e.agent] = { ...e, tools: {} };
+  if (e.type === "loaded") loadedAgents = e.agents;
+  if (e.type === "tool" && plans[e.agent]) plans[e.agent].tools[e.tool] = e;
+  updatePanel();
+}
+function chatMode(enabled) {
+  $("workspace").classList.toggle("active", enabled);
+  $("home").hidden = $("presets").hidden = enabled;
+  $("thread").hidden = !enabled;
+  $("sentence").placeholder = enabled
+    ? "继续输入需求，或在这里修改原句…"
+    : "输入需求，或从下方选择示例…";
+  $("sentence").rows = enabled ? 2 : 3;
+}
+function mount(turn) {
+  const msg = el("div", turn.text, "question"),
+    answer = el("div", undefined, "answer");
+  const area = el("div", undefined, "answerArea");
+  area.setAttribute("aria-live", "polite");
+  answer.append(el("i", undefined, "brandmark"), area);
+  $("thread").append(msg, answer);
+  if (turn.result || turn.error) finishTurn(turn, area);
+  return area;
+}
+function finishTurn(turn, area) {
+  area.replaceChildren();
+  if (turn.result) {
+    area.append(
+      window.renderAnalysis(
+        turn.result,
+        () => reviseTurn(turn),
+        () => reviseTurn(turn, true),
+        async templateId => {
+          const ok = await loadMeta({ ...turn.result.selection, templateId }, "已选择模板，请重新提交。");
+          if (ok) draft(turn.text, turn.context);
+        },
+      ),
+    );
+  } else {
+    area.append(
+      el("p", turn.error, "error"),
+      button("重新编辑", () => draft(turn.text, turn.context), "link"),
+    );
+  }
+  if (debugView && turn.events?.length)
+    area.append(button("查看本轮执行记录", () => showEvents(turn), "logline"));
+}
+function showEvents(turn) {
+  const rows = [];
+  for (const e of turn.events) {
+    if (e.type === "loaded")
+      rows.push(
+        paragraph(
+          (e.mode === "agents" ? "多智能体" : "直接审查") +
+            " · 知识版本 " +
+            e.revision +
+            " · 工作流 " +
+            e.workflowRevision,
+        ),
+        paragraph(
+          [
+            e.selection.ontology,
+            ...e.selection.modules,
+            e.selection.rules,
+            e.selection.template,
+          ].join(" / "),
+        ),
+      );
+    if (e.type === "node")
+      rows.push(
+        el(
+          "h3",
+          turn.labels[e.node] +
+            " · " +
+            statuses[e.status] +
+            (e.elapsed != null ? " · " + e.elapsed + " 秒" : ""),
+        ),
+      );
+    if (e.type === "plan")
+      rows.push(
+        paragraph(
+          turn.labels[e.agent] +
+            "计划 · " +
+            e.steps
+              .map(
+                (k) =>
+                  turn.labels[k] +
+                  (e.suggested.includes(k) ? "" : "（必做补入）"),
+              )
+              .join(" → "),
+        ),
+      );
+    if (e.type === "tool" && e.status === "done")
+      rows.push(paragraph(turn.labels[e.tool] + " · " + e.detail));
+  }
+  dialog("本轮执行记录", ...rows);
+}
+function changeChat(next) {
+  if (busy || loading) return;
+  showHistory(false);
+  if (conversation === next) {
     $("sentence").focus();
     return;
   }
-  let context = {};
+  if (
+    conversation.length &&
+    conversation !== next &&
+    !past.includes(conversation)
+  )
+    past.unshift(conversation);
+  past = past.filter((item) => item !== next);
+  conversation = next;
+  $("thread").replaceChildren();
+  chatMode(!!next.length);
+  resetStages();
+  renderHistory();
+  draft("", {});
+  next.forEach(mount);
+  $("workspace").scrollTop = $("workspace").scrollHeight;
+}
+$("newChat").onclick = () => changeChat([]);
+function renderHistory() {
+  const all = [conversation, ...past].filter((t) => t.length);
+  $("historyEmpty").hidden = all.length > 0;
+  $("history").replaceChildren(...all.map((thread) => {
+    const item = el("li");
+    const title = thread[0].text.replace(/\s+/g, " ");
+    const link = button("", () => changeChat(thread), "historyItem");
+    link.append(icon("chat"), el("span", title));
+    link.title = title;
+    link.disabled = busy || loading;
+    if (thread === conversation) link.setAttribute("aria-current", "true");
+    item.append(link);
+    return item;
+  }));
+}
+async function reviseTurn(turn, openContext = false) {
+  if (busy || loading) return;
+  const selection = turn.result.selection;
+  if (selection && JSON.stringify(selection) !== JSON.stringify(meta.knowledge.selection)) {
+    const ok = await loadMeta(selection);
+    if (!ok) return;
+  }
+  draft(turn.text, turn.context);
+  if (openContext) showContext(turn.result.templateId);
+}
+
+$("context").onclick = () => showContext(meta?.knowledge.template.id);
+
+function showContext(templateId) {
+  const topology = optionSelect(
+    [
+      ["", "尚未确认"],
+      ["single", "直连单个外部对象"],
+      ["multi", "同一总线多个设备"],
+    ],
+    context.topology || "",
+  );
+  const times = optionSelect(
+    [
+      ["", "尚未确认"],
+      ["Single", "单次发送"],
+      ["Burst", "连续多次发送"],
+    ],
+    context.multiplicity || "",
+  );
+  const complete = el("input");
+  complete.type = "checkbox";
+  complete.checked = !!context.complete;
+  const label = el("label");
+  label.append(
+    complete,
+    document.createTextNode(" 本条允许引用的相关资料已审查完毕"),
+  );
+  const extra = el("textarea");
+  extra.rows = 4;
+  extra.placeholder = '例如 {"portOwners":{"senderPort:TX1":"导航应用"}}';
+  const others = { ...context };
+  for (const k of ["topology", "multiplicity", "complete"]) delete others[k];
+  const message = el("p", "", "error");
+  const stateKind = optionSelect([
+    ["", "尚未确认"], ["internal", "内部变量或状态"], ["external", "外部事件"],
+  ], context.stateKind || "");
+  const fields = [
+    ["stateFor", "触发条件原文"],
+    ["stateSource", "状态变化需求编号"],
+    ["stateDefinition", "状态变化说明"],
+  ];
+  if (templateId === "T_Sampling") {
+    fields.push(
+      ["followupFor", "采样对象原文"],
+      ["followupSource", "后续处理需求编号"],
+      ["followupDefinition", "后续处理或状态位更新说明"],
+    );
+  }
+  const evidenceControls = fields.map(([key, caption]) => {
+    const field = el("input");
+    field.maxLength = 500;
+    field.value = context[key] || "";
+    delete others[key];
+    return { key, field, label: labelled(caption, field) };
+  });
+  delete others.stateKind;
+  extra.value = Object.keys(others).length ? JSON.stringify(others, null, 2) : "";
+  dialog(
+    "补充需求背景",
+    paragraph("填写有助于检查的已确认信息，保存后重新提交。"),
+    ...(templateId === "T_Send" ? [labelled("连接拓扑", topology), labelled("每次启动", times), label] : []),
+    labelled("触发来源", stateKind),
+    ...evidenceControls.map(item => item.label),
+    ...(debugView ? [labelled("关联证据（可选 JSON）", extra)] : []),
+    message,
+  );
+  $("foot").append(
+    button("清空", () => {
+      context = {};
+      updateControls();
+      closeDialog();
+    }),
+    button(
+      "应用",
+      () => {
+        try {
+          const obj = JSON.parse(extra.value.trim() || "{}");
+          if (!obj || typeof obj !== "object" || Array.isArray(obj))
+            throw Error();
+          context = {
+            ...obj,
+            ...Object.fromEntries(evidenceControls.map(({ key, field }) => [key, field.value])),
+            stateKind: stateKind.value,
+            topology: topology.value,
+            multiplicity: times.value,
+            complete: complete.checked,
+          };
+          updateControls();
+          closeDialog();
+        } catch {
+          message.textContent = "请输入有效的 JSON 对象。";
+        }
+      },
+      "primary",
+    ),
+  );
+}
+$("help").onclick = () =>
+  dialog(
+    "使用说明",
+    el("h3", "提交需求"),
+    paragraph(
+      "输入需求或选择示例，按 Enter 提交检查。使用 Shift + Enter 换行。",
+    ),
+    el("h3", "查看结果并修改"),
+    paragraph(
+      "在检查结果里查看需要补充的信息。可以修改原句、补充背景，再检查一次。",
+    ),
+    el("h3", "生成规范表述"),
+    paragraph(
+      "检查通过后，如果当前需求支持生成，结果中会出现“生成规范表述”。",
+    ),
+    paragraph("当前页面的历史对话可从左栏打开，刷新页面后会清空。"),
+  );
+async function request(path, body) {
+  const resp = await fetch(
+    path,
+    body == null
+      ? {}
+      : {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+  );
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw Error(err.error?.message || "服务返回 " + resp.status);
+  }
+  return resp;
+}
+async function* readEvents(response) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
   try {
-    const extra = $("extra").value.trim();
-    if (extra) {
-      context = JSON.parse(extra);
-      if (!context || Array.isArray(context) || typeof context !== "object")
-        throw Error();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += value;
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines) if (line.trim()) yield JSON.parse(line);
     }
-  } catch {
-    feedback("关联证据须为有效 JSON 对象。", true);
+    if (buffer.trim()) yield JSON.parse(buffer);
+  } finally {
+    reader.releaseLock();
+  }
+}
+$("composer").onsubmit = async (event) => {
+  event.preventDefault();
+  if (!meta || busy || loading) return;
+  const text = $("sentence").value.trim();
+  if (!text) {
+    feedback("请先输入需求内容。", true);
+    $("sentence").focus();
     return;
   }
-  Object.assign(context, {
-    topology: $("topology").value,
-    multiplicity: $("multiplicity").value,
-    complete: $("complete").checked,
-  });
-  if (!$("samplingEvidence").hidden) for (const key of evidenceKeys) {
-    if ($(key).value.trim()) context[key] = $(key).value.trim();
-  }
-  const version = ++inputVersion;
-  const submitted = {text, context, ...selectedFiles(), templateId: $("templateId").value};
-  busy = true;
-  setSubmit();
-  $("analyzeLabel").textContent = "正在分析…";
-  beginTurn(text);
-  feedback("");
-  let sec = 0;
-  const status = () => {
-    if (version === inputVersion) turnStatus("正在抽取字段并校验本体实例（" + sec + " 秒）");
+  const wf = meta.workflow;
+  const turn = {
+    text,
+    context: { ...context },
+    events: [],
+    labels: { ...wf.tools },
   };
-  status();
-  const timer = setInterval(() => {
-    sec++;
-    status();
-  }, 1000);
+  for (const n of wf.nodes) turn.labels[n.id] = n.label;
+  for (const a of wf.agents) turn.labels[a.id] = a.name;
+  busy = true;
+  conversation.push(turn);
+  renderHistory();
+  updateControls();
+  resetStages();
+  feedback("");
+  chatMode(true);
+  $("sentence").value = "";
+  resize();
+  const area = mount(turn),
+    line = el("div", undefined, "working"),
+    current = el("span", "正在准备检查…"),
+    clock = el("small");
+  line.append(current, clock);
+  area.append(line);
+  $("workspace").scrollTop = $("workspace").scrollHeight;
+  const start = Date.now(),
+    timer = setInterval(() => {
+      clock.textContent = Math.floor((Date.now() - start) / 1000) + " 秒";
+    }, 1000);
   try {
-    const resp = await fetch("/api/analyze", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(submitted),
+    const res = await request("/api/analyze/stream", {
+      text,
+      context: turn.context,
+      mode: $("mode").value,
+      selection: meta.knowledge.selection,
+      revision: meta.knowledge.revision,
+      workflowRevision: wf.revision,
     });
-    const data = await resp.json();
-    if (version !== inputVersion) return;
-    if (!resp.ok)
-      throw Error(
-        ({ EXTRACTION_FAILED: "抽取失败", INPUT: "输入有误", BUSY: "服务忙" }[
-          data.error?.type
-        ] || "处理失败") +
-          " · " +
-          (data.error?.message || resp.status),
-      );
-    if (data.classification) {
-      turnStatus({
-        multiple: "识别到多项操作，请拆分需求或手动选择模板。",
-        none: "没有匹配的已配置模板。",
-        uncertain: "无法确定需求类型，请手动选择模板。",
-      }[data.classification.status] || "无法确定需求类型，请手动选择模板。", true);
-      return;
+    for await (const e of readEvents(res)) {
+      if (e.type === "error") {
+        const label =
+          {
+            CONFIG: "配置有误",
+            PLANNING_FAILED: "规划失败",
+            EXTRACTION_FAILED: "抽取失败",
+            PROCESSING_FAILED: "处理失败",
+          }[e.error.type] || "审查中断";
+        throw Error(debugView ? label + " · " + e.error.message :
+          "这次检查未能完成，请重新提交。");
+      }
+      if (e.type === "result") {
+        turn.result = e.result;
+        continue;
+      }
+      turn.events.push(e);
+      handleProgress(e);
+      const active = wf.nodes
+        .filter((n) => stages[n.id]?.status === "running")
+        .map((n) => n.label);
+      if (debugView && active.length) current.textContent = active.join("、") + "…";
+      if (!debugView && e.type === "node" && e.status === "running") {
+        const messages = {
+          extract: "正在识别需求内容…",
+          review: "正在检查需要补充的信息…",
+          infer: "正在检查需求是否一致…",
+          report: "正在整理检查建议…",
+        };
+        if (messages[e.node]) current.textContent = messages[e.node];
+      }
+      if (debugView && e.type === "tool" && e.status === "running")
+        current.textContent =
+          turn.labels[e.agent] + " · " + turn.labels[e.tool] + "…";
     }
-    result = data;
-    currentInput = submitted;
-    draw();
+    if (!turn.result) throw Error("连接中断，请重试。");
   } catch (err) {
-    if (version === inputVersion) turnStatus(err.message, true);
+    turn.error = debugView ? err.message : "这次检查未能完成，请重新提交。";
+    for (const n of Object.values(stages))
+      if (n.status === "running") n.status = "error";
+    updatePanel();
   } finally {
     clearInterval(timer);
     busy = false;
-    setSubmit();
-    $("analyzeLabel").textContent = "分析需求";
-  }
-}
-$("analyze").onclick = submit;
-$("sentence").addEventListener("keydown", (ev) => {
-  if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229) {
-    ev.preventDefault();
-    submit();
-  }
-});
-$("generate").onclick = async () => {
-  if (!currentInput || !result?.generationUrl) return;
-  const version = inputVersion;
-  $("generate").disabled = true;
-  try {
-    const response = await fetch(result.generationUrl, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(currentInput),
-    });
-    const data = await response.json();
-    if (version !== inputVersion) return;
-    if (!response.ok) throw Error(data.error.message);
-    $("generated").value = data.sentence;
-    $("generated").hidden = false;
-    $("copyGenerated").hidden = false;
-  } catch (err) {
-    if (version === inputVersion) $("generationStatus").textContent = err.message;
-  } finally {
-    if (version === inputVersion) $("generate").disabled = false;
+    updateControls();
+    finishTurn(turn, area);
+    $("workspace").scrollTop +=
+      area.getBoundingClientRect().top -
+      $("workspace").getBoundingClientRect().top -
+      42;
   }
 };
-$("copyGenerated").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($("generated").value);
-    $("generationStatus").textContent = "已复制。";
-  } catch {
-    $("generated").select();
-    $("generationStatus").textContent = "已选中生成语句，可手动复制。";
+$("sentence").onkeydown = (event) => {
+  if (event.key === "Enter" && !event.isComposing && !event.shiftKey) {
+    event.preventDefault();
+    $("composer").requestSubmit();
   }
 };
-init();
-

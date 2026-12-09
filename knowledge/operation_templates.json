@@ -1,0 +1,2269 @@
+{
+  "templates": [
+    {
+      "id": "T_Sampling",
+      "label": "采样",
+      "requirementClass": "Sampling",
+      "status": "configured",
+      "classification": "根据条件或周期采集物理量或读取数据信号。",
+      "version": "2026-12-09",
+      "language": "zh-CN",
+      "notation": {
+        "[]": "必填或在对应条件下必填",
+        "{}": "按触发方式或对象类型选填"
+      },
+      "surface": "{'触发条件'，} '主语'应{以'周期时间' '时间误差'为周期} 【采样】 '对象'{[，误差不超过'采样精度']}。",
+      "slots": [
+        {
+          "id": "hasSubject",
+          "label": "主语",
+          "valueType": "OperationSubject",
+          "presence": "required",
+          "definition": "执行采样的主语。",
+          "patterns": [
+            "(?:^|[，,])\\s*(?P<v>[^，,。；;]{1,35}?)(?=应当|必须|应|须)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "operator",
+          "label": "操作词",
+          "valueType": "text",
+          "presence": "required",
+          "definition": "原文中的采样谓词。",
+          "patterns": [
+            "(?P<v>采样)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasData",
+          "label": "采样对象",
+          "valueType": "Data",
+          "presence": "required",
+          "definition": "采样的物理量或数据对象。",
+          "patterns": [
+            "采样\\s*(?P<v>[^，,。；;]{1,100}?)(?=，|,|。|；|;|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasTrigger",
+          "label": "触发条件",
+          "valueType": "ResponsiveTrigger",
+          "presence": "conditional",
+          "definition": "启动采样的显式条件或事件。",
+          "patterns": [
+            "(?P<v>当[^，,。]{1,80}?(?:时|后))(?=[，,])"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasPeriod",
+          "label": "周期时间",
+          "valueType": "Period",
+          "presence": "conditional",
+          "definition": "周期数值及时间或频率单位。",
+          "patterns": [
+            "(?:以|每隔|周期为)\\s*(?P<v>\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))(?=\\s*(?:[（(，,]|为周期|采样|$))"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasTimeError",
+          "label": "时间误差",
+          "valueType": "TimeError",
+          "presence": "conditional",
+          "definition": "周期允许的时间偏差，含单位。",
+          "patterns": [
+            "(?:[（(]|允许误差(?:为)?\\s*)(?P<v>±\\s*\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))(?=\\s*[）),，。]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasAccuracy",
+          "label": "采样精度",
+          "valueType": "SamplingAccuracy",
+          "presence": "conditional",
+          "definition": "物理量采样精度，含数值和单位。",
+          "patterns": [
+            "(?:误差不超过|采样精度(?:为|不超过)?)\\s*(?P<v>(?:±\\s*)?\\d+(?:\\.\\d+)?\\s*(?:℃|°C|°|mV|V|mA|A|kPa|Pa|mm|cm|m/s|m|%|Hz|kHz|r/min))(?=\\s*[。，,；;]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "samples",
+          "label": "采样设备",
+          "valueType": "Device",
+          "presence": "optional",
+          "definition": "显式写出的被采样设备。",
+          "patterns": [
+            "(?:从|通过)\\s*(?P<v>[^，,。；;]{1,40}?)(?=的(?:端口|接口))"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasPort",
+          "label": "端口",
+          "valueType": "Port",
+          "presence": "optional",
+          "definition": "采样设备上明确使用的端口。",
+          "patterns": [
+            "(?:端口|接口)\\s*(?P<v>[A-Za-z][A-Za-z0-9_-]*)(?=\\s|按|采样|[，,。]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasProtocol",
+          "label": "协议",
+          "valueType": "Protocol",
+          "presence": "optional",
+          "definition": "采样设备使用的协议。",
+          "patterns": [
+            "(?:按|采用|通过)\\s*(?P<v>[A-Za-z][A-Za-z0-9./_-]*)\\s*协议"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        }
+      ],
+      "verbs": [
+        "采样"
+      ],
+      "triggerVariants": [
+        {
+          "id": "T_Sampling_Responsive",
+          "surface": "['触发条件']，'主语'应【采样】'对象'。",
+          "requires": [
+            "hasTrigger"
+          ]
+        },
+        {
+          "id": "T_Sampling_Periodic",
+          "surface": "'主语'应以'周期时间' '时间误差'为周期【采样】'对象'。",
+          "requires": [
+            "hasPeriod",
+            "hasTimeError"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "id": "S01",
+          "description": "明确采样主语和对象",
+          "alwaysRequire": [
+            "hasSubject",
+            "hasData"
+          ]
+        },
+        {
+          "id": "S02",
+          "description": "明确触发条件或采样周期",
+          "requireAny": [
+            "hasTrigger",
+            "hasPeriod"
+          ]
+        },
+        {
+          "id": "S03",
+          "description": "核对采样对象类型与采样精度",
+          "when": {
+            "slot": "hasData",
+            "type": "PhysicalQuantity"
+          },
+          "require": [
+            "hasAccuracy"
+          ]
+        },
+        {
+          "id": "S04",
+          "description": "核对软件级采样对象类型",
+          "when": {
+            "requirementClass": "SoftwareRequirement"
+          },
+          "expectedDataTypes": [
+            "DataObject"
+          ]
+        },
+        {
+          "id": "S05",
+          "description": "周期采样明确单位和时间误差",
+          "when": {
+            "present": "hasPeriod"
+          },
+          "require": [
+            "hasTimeError"
+          ],
+          "requireUnitOf": "hasPeriod"
+        },
+        {
+          "id": "S06",
+          "description": "核对关联需求中的采样后续处理",
+          "alwaysRequireEvidence": "其他需求明确采样后的数据处理或状态位更新"
+        },
+        {
+          "id": "S07",
+          "description": "核对内部触发状态的变化方式",
+          "when": {
+            "triggerUses": "internalState"
+          },
+          "requireEvidence": "其他需求定义同一内部变量或状态的变化方式"
+        }
+      ],
+      "excludedValues": [
+        "",
+        "未知",
+        "不明确",
+        "待定",
+        "未提及",
+        "无",
+        "没有",
+        "未说明",
+        "null",
+        "None",
+        "N/A",
+        "无信息",
+        "未明确",
+        "尚未明确",
+        "未指定",
+        "未提供",
+        "未给出",
+        "略",
+        "无要求",
+        "发送方",
+        "接收方",
+        "端口",
+        "协议",
+        "待补充",
+        "待确认",
+        "待分配",
+        "未命名",
+        "某端口"
+      ],
+      "nodeIdentity": {},
+      "units": {
+        "毫秒": "ms",
+        "微秒": "us",
+        "μs": "us",
+        "秒": "s"
+      },
+      "disjointEvidence": [],
+      "scope": {
+        "operator": "operator",
+        "notSend": "(?:非采样|取消采样)",
+        "negative": "(?:不应|不得|禁止)\\s*采样",
+        "ambiguous": "(?:可以|可选)\\s*采样"
+      },
+      "derivations": [
+        [
+          "periodUnit",
+          "capture",
+          [
+            [
+              "hasPeriod",
+              "^\\d+(?:\\.\\d+)?\\s*(?P<v>(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))$"
+            ]
+          ]
+        ],
+        [
+          "dataKind",
+          "classify",
+          [
+            "hasData",
+            [
+              [
+                "(?:报文|帧|数据|信号|输入|字节|状态字|采样值)$",
+                "DataObject"
+              ],
+              [
+                "(?:温度|角度|速度|频率|电压|电流|压力|高度|时间|湿度|加速度)$",
+                "PhysicalQuantity"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "rdfPlan": [
+        {
+          "when": true,
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":Sampling"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasSubject",
+          "triples": [
+            [
+              "#requirement",
+              "hasSubject",
+              "#hasSubject"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":OperationSubject"
+            ],
+            [
+              "#hasSubject",
+              "label",
+              "@hasSubject"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasData",
+          "triples": [
+            [
+              "#requirement",
+              "hasData",
+              "#hasData"
+            ],
+            [
+              "#hasData",
+              "a",
+              ":Data"
+            ],
+            [
+              "#hasData",
+              "label",
+              "@hasData"
+            ]
+          ]
+        },
+        {
+          "when": "seen.samples",
+          "triples": [
+            [
+              "#requirement",
+              "samples",
+              "#samples"
+            ],
+            [
+              "#samples",
+              "a",
+              ":Device"
+            ],
+            [
+              "#samples",
+              "label",
+              "@samples"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasTrigger",
+          "triples": [
+            [
+              "#requirement",
+              "hasTrigger",
+              "#hasTrigger"
+            ],
+            [
+              "#hasTrigger",
+              "a",
+              ":ResponsiveTrigger"
+            ],
+            [
+              "#hasTrigger",
+              "label",
+              "@hasTrigger"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasPeriod",
+          "triples": [
+            [
+              "#requirement",
+              "hasTrigger",
+              "#timeTrigger"
+            ],
+            [
+              "#timeTrigger",
+              "a",
+              ":TimeTrigger"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasPeriod",
+          "triples": [
+            [
+              "#timeTrigger",
+              "hasPeriod",
+              "#hasPeriod"
+            ],
+            [
+              "#hasPeriod",
+              "a",
+              ":Period"
+            ],
+            [
+              "#hasPeriod",
+              "label",
+              "@hasPeriod"
+            ]
+          ]
+        },
+        {
+          "when": "periodUnit",
+          "triples": [
+            [
+              "#hasPeriod",
+              "hasUnit",
+              "#periodUnit"
+            ],
+            [
+              "#periodUnit",
+              "a",
+              ":Unit"
+            ],
+            [
+              "#periodUnit",
+              "label",
+              "@periodUnit"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasPeriod",
+              "seen.hasTimeError"
+            ]
+          },
+          "triples": [
+            [
+              "#timeTrigger",
+              "hasTimeError",
+              "#hasTimeError"
+            ],
+            [
+              "#hasTimeError",
+              "a",
+              ":TimeError"
+            ],
+            [
+              "#hasTimeError",
+              "label",
+              "@hasTimeError"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.samples",
+              "seen.hasPort"
+            ]
+          },
+          "triples": [
+            [
+              "#samples",
+              "hasPort",
+              "#hasPort"
+            ],
+            [
+              "#hasPort",
+              "a",
+              ":Port"
+            ],
+            [
+              "#hasPort",
+              "label",
+              "@hasPort"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.samples",
+              "seen.hasProtocol"
+            ]
+          },
+          "triples": [
+            [
+              "#samples",
+              "hasProtocol",
+              "#hasProtocol"
+            ],
+            [
+              "#hasProtocol",
+              "a",
+              ":Protocol"
+            ],
+            [
+              "#hasProtocol",
+              "label",
+              "@hasProtocol"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasAccuracy",
+          "triples": [
+            [
+              "#requirement",
+              "hasAccuracy",
+              "#hasAccuracy"
+            ],
+            [
+              "#hasAccuracy",
+              "a",
+              ":SamplingAccuracy"
+            ],
+            [
+              "#hasAccuracy",
+              "label",
+              "@hasAccuracy"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "dataKind",
+              "PhysicalQuantity"
+            ]
+          },
+          "triples": [
+            [
+              "#hasData",
+              "a",
+              ":PhysicalQuantity"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "dataKind",
+              "DataObject"
+            ]
+          },
+          "triples": [
+            [
+              "#hasData",
+              "a",
+              ":DataObject"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "软件"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":SoftwareRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":Software"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "系统"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":SystemRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":System"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "设备"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":DeviceRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":Device"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "硬件"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":HardwareRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":Hardware"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "matches": [
+              "periodUnit",
+              "^(?:Hz|kHz|MHz|赫兹)$"
+            ]
+          },
+          "triples": [
+            [
+              "#periodUnit",
+              "a",
+              ":Frequency"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "matches": [
+              "periodUnit",
+              "^(?:毫秒|微秒|纳秒|秒|分钟|ms|[μµu]s|ns|min|s)$"
+            ]
+          },
+          "triples": [
+            [
+              "#periodUnit",
+              "a",
+              ":Time"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasTrigger",
+              {
+                "eq": [
+                  "ctx.stateKind",
+                  "internal"
+                ]
+              }
+            ]
+          },
+          "triples": [
+            [
+              "#hasTrigger",
+              "a",
+              ":InternalTrigger"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasTrigger",
+              {
+                "eq": [
+                  "ctx.stateKind",
+                  "external"
+                ]
+              }
+            ]
+          },
+          "triples": [
+            [
+              "#hasTrigger",
+              "a",
+              ":ExternalTrigger"
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "sampling-physical",
+          "text": "设备应以100ms（±2ms）为周期采样设备表面温度，误差不超过5℃。",
+          "context": {
+            "topology": "",
+            "multiplicity": ""
+          },
+          "name": "物理量采样"
+        },
+        {
+          "id": "sampling-data",
+          "text": "软件应以100ms（±2ms）为周期采样温度传感器输入。",
+          "context": {
+            "topology": "",
+            "multiplicity": ""
+          },
+          "name": "数据对象采样"
+        }
+      ],
+      "ruleConclusions": {
+        "HasSystemSubject": "系统需求应具有系统主体",
+        "HasAtLeastOneTrigger": "原子需求应明确至少一个触发条件",
+        "HasSamplingAccuracy": "物理量采样应具有采样精度",
+        "HasZeroSamplingAccuracy": "数据对象采样的采样精度关联数为零"
+      },
+      "levelValues": [
+        "系统",
+        "设备",
+        "软件",
+        "硬件"
+      ],
+      "extraction": {
+        "unit": "一条采样义务",
+        "preserve": "模型以空字符串表示未找到字段，API 的 evidence 为 null 表示无已定位原文。保存每个已定位值和字符起止位置。",
+        "portBinding": "按原文将端口关联到明确写出的采样设备。",
+        "outputFields": [
+          "matchedVariants",
+          "slots",
+          "evidence",
+          "violations",
+          "undetermined"
+        ]
+      },
+      "promptExample": "「软件应以100ms（±2ms）为周期采样温度传感器输入。」中，hasSubject=软件、hasPeriod=100ms、hasTimeError=±2ms、operator=采样、hasData=温度传感器输入，其他字段为空。",
+      "generation": {
+        "segments": [
+          "{hasTrigger}，",
+          "{hasSubject}应",
+          "以{hasPeriod}",
+          "（{hasTimeError}）",
+          {
+            "when": [
+              "hasPeriod"
+            ],
+            "text": "为周期"
+          },
+          "从{samples}的端口{hasPort}",
+          "按{hasProtocol}协议",
+          "{operator}{hasData}",
+          "，误差不超过{hasAccuracy}",
+          "。"
+        ]
+      }
+    },
+    {
+      "id": "T_ControlOutput",
+      "label": "控制输出",
+      "requirementClass": "ControlOutput",
+      "status": "configured",
+      "classification": "根据触发条件或周期，向设备发送控制信号。",
+      "version": "2026-12-09",
+      "language": "zh-CN",
+      "notation": {
+        "[]": "必填或在对应条件下必填",
+        "{}": "按触发方式或对象类型选填"
+      },
+      "surface": "{'触发条件'，} '主语'应{以'周期时间' '时间误差'为周期}【发送】'控制信号'{至'设备'}{[，允许误差'允许误差']}。",
+      "slots": [
+        {
+          "id": "hasSubject",
+          "label": "主语",
+          "valueType": "OperationSubject",
+          "presence": "required",
+          "definition": "执行采样的主语。",
+          "patterns": [
+            "(?:^|[，,])\\s*(?P<v>[^，,。；;]{1,35}?)(?=应当|必须|应|须)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "operator",
+          "label": "操作词",
+          "valueType": "text",
+          "presence": "required",
+          "definition": "原文中的控制输出谓词。",
+          "patterns": [
+            "(?P<v>发送|输出|控制输出)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "sends",
+          "label": "控制信号",
+          "valueType": "ControlSignal",
+          "presence": "required",
+          "definition": "控制输出发送的控制信号。",
+          "patterns": [
+            "(?:发送|输出|控制输出)\\s*(?P<v>[^，,。；;]{1,100}?)(?=至|到|给|，|,|。|；|;|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "sendsTo",
+          "label": "接收设备",
+          "valueType": "Device",
+          "presence": "conditional",
+          "definition": "控制输出的目标设备。",
+          "patterns": [
+            "(?:至|到|给)\\s*(?P<v>[^，,。；;]{1,40}?)(?=[，,。；;]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasTolerance",
+          "label": "允许误差",
+          "valueType": "Tolerance",
+          "presence": "conditional",
+          "definition": "发送内容为物理量时的允许误差。",
+          "patterns": [
+            "(?:允许误差|误差不超过)\\s*(?P<v>(?:±\\s*)?\\d+(?:\\.\\d+)?\\s*(?:℃|°C|°|mV|V|mA|A|kPa|Pa|mm|cm|m/s|m|%|Hz|kHz|r/min))(?=\\s*[。，,；;]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasTrigger",
+          "label": "触发条件",
+          "valueType": "ResponsiveTrigger",
+          "presence": "conditional",
+          "definition": "启动采样的显式条件或事件。",
+          "patterns": [
+            "(?P<v>当[^，,。]{1,80}?(?:时|后))(?=[，,])"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasPeriod",
+          "label": "周期时间",
+          "valueType": "Period",
+          "presence": "conditional",
+          "definition": "周期数值及时间或频率单位。",
+          "patterns": [
+            "(?:以|每隔|周期为)\\s*(?P<v>\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))(?=\\s*(?:[（(，,]|为周期|采样|$))"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasTimeError",
+          "label": "时间误差",
+          "valueType": "TimeError",
+          "presence": "conditional",
+          "definition": "周期允许的时间偏差，含单位。",
+          "patterns": [
+            "(?:[（(]|允许误差(?:为)?\\s*)(?P<v>±\\s*\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))(?=\\s*[）),，。]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        }
+      ],
+      "verbs": [
+        "发送",
+        "输出",
+        "控制输出"
+      ],
+      "triggerVariants": [
+        {
+          "id": "T_ControlOutput_Responsive",
+          "surface": "['触发条件']，'主语'应【发送】'控制信号'至'设备'。",
+          "requires": [
+            "hasTrigger",
+            "sends"
+          ]
+        },
+        {
+          "id": "T_ControlOutput_Periodic",
+          "surface": "'主语'应以'周期时间' '时间误差'为周期【发送】'控制信号'至'设备'。",
+          "requires": [
+            "hasPeriod",
+            "hasTimeError",
+            "sends"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "id": "C01",
+          "description": "明确控制输出主语和控制信号",
+          "alwaysRequire": [
+            "hasSubject",
+            "sends"
+          ]
+        },
+        {
+          "id": "C02",
+          "description": "明确触发条件或周期",
+          "requireAny": [
+            "hasTrigger",
+            "hasPeriod"
+          ]
+        },
+        {
+          "id": "C03",
+          "description": "物理量控制信号需允许误差",
+          "when": {
+            "slot": "sends",
+            "type": "PhysicalQuantity"
+          },
+          "require": [
+            "hasTolerance"
+          ]
+        },
+        {
+          "id": "C04",
+          "description": "周期控制输出明确单位和 time error",
+          "when": {
+            "present": "hasPeriod"
+          },
+          "require": [
+            "hasTimeError"
+          ],
+          "requireUnitOf": "hasPeriod"
+        },
+        {
+          "id": "C05",
+          "description": "核对内部触发状态的变化方式",
+          "when": {
+            "triggerUses": "internalState"
+          },
+          "requireEvidence": "其他需求定义同一内部变量或状态的变化方式"
+        }
+      ],
+      "scope": {
+        "operator": "operator",
+        "notSend": "(?:非控制输出|取消发送)",
+        "negative": "(?:不应|不得|禁止)\\s*(?:发送|输出)",
+        "ambiguous": "(?:可以|可选)\\s*(?:发送|输出)"
+      },
+      "derivations": [
+        [
+          "periodUnit",
+          "capture",
+          [
+            [
+              "hasPeriod",
+              "^\\d+(?:\\.\\d+)?\\s*(?P<v>(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))$"
+            ]
+          ]
+        ],
+        [
+          "dataKind",
+          "classify",
+          [
+            "sends",
+            [
+              [
+                "(?:报文|帧|数据|信号|输入|字节|状态字|采样值)$",
+                "DataObject"
+              ],
+              [
+                "(?:温度|角度|速度|频率|电压|电流|压力|高度|时间|湿度|加速度)$",
+                "PhysicalQuantity"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "rdfPlan": [
+        {
+          "when": true,
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":ControlOutput"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasSubject",
+          "triples": [
+            [
+              "#requirement",
+              "hasSubject",
+              "#hasSubject"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":OperationSubject"
+            ],
+            [
+              "#hasSubject",
+              "label",
+              "@hasSubject"
+            ]
+          ]
+        },
+        {
+          "when": "seen.sends",
+          "triples": [
+            [
+              "#requirement",
+              "sends",
+              "#sends"
+            ],
+            [
+              "#sends",
+              "a",
+              ":ControlSignal"
+            ],
+            [
+              "#sends",
+              "label",
+              "@sends"
+            ]
+          ]
+        },
+        {
+          "when": "seen.sendsTo",
+          "triples": [
+            [
+              "#requirement",
+              "sendsTo",
+              "#sendsTo"
+            ],
+            [
+              "#sendsTo",
+              "a",
+              ":Device"
+            ],
+            [
+              "#sendsTo",
+              "label",
+              "@sendsTo"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasTolerance",
+          "triples": [
+            [
+              "#requirement",
+              "hasTolerance",
+              "#hasTolerance"
+            ],
+            [
+              "#hasTolerance",
+              "a",
+              ":Tolerance"
+            ],
+            [
+              "#hasTolerance",
+              "label",
+              "@hasTolerance"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasTrigger",
+          "triples": [
+            [
+              "#requirement",
+              "hasTrigger",
+              "#hasTrigger"
+            ],
+            [
+              "#hasTrigger",
+              "a",
+              ":ResponsiveTrigger"
+            ],
+            [
+              "#hasTrigger",
+              "label",
+              "@hasTrigger"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasPeriod",
+          "triples": [
+            [
+              "#requirement",
+              "hasTrigger",
+              "#timeTrigger"
+            ],
+            [
+              "#timeTrigger",
+              "a",
+              ":TimeTrigger"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasPeriod",
+          "triples": [
+            [
+              "#timeTrigger",
+              "hasPeriod",
+              "#hasPeriod"
+            ],
+            [
+              "#hasPeriod",
+              "a",
+              ":Period"
+            ],
+            [
+              "#hasPeriod",
+              "label",
+              "@hasPeriod"
+            ]
+          ]
+        },
+        {
+          "when": "periodUnit",
+          "triples": [
+            [
+              "#hasPeriod",
+              "hasUnit",
+              "#periodUnit"
+            ],
+            [
+              "#periodUnit",
+              "a",
+              ":Unit"
+            ],
+            [
+              "#periodUnit",
+              "label",
+              "@periodUnit"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasPeriod",
+              "seen.hasTimeError"
+            ]
+          },
+          "triples": [
+            [
+              "#timeTrigger",
+              "hasTimeError",
+              "#hasTimeError"
+            ],
+            [
+              "#hasTimeError",
+              "a",
+              ":TimeError"
+            ],
+            [
+              "#hasTimeError",
+              "label",
+              "@hasTimeError"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "软件"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":SoftwareRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":Software"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "系统"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":SystemRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":System"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "设备"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":DeviceRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":Device"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "硬件"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":HardwareRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":Hardware"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "matches": [
+              "periodUnit",
+              "^(?:Hz|kHz|MHz|赫兹)$"
+            ]
+          },
+          "triples": [
+            [
+              "#periodUnit",
+              "a",
+              ":Frequency"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "matches": [
+              "periodUnit",
+              "^(?:毫秒|微秒|纳秒|秒|分钟|ms|[μµu]s|ns|min|s)$"
+            ]
+          },
+          "triples": [
+            [
+              "#periodUnit",
+              "a",
+              ":Time"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasTrigger",
+              {
+                "eq": [
+                  "ctx.stateKind",
+                  "internal"
+                ]
+              }
+            ]
+          },
+          "triples": [
+            [
+              "#hasTrigger",
+              "a",
+              ":InternalTrigger"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasTrigger",
+              {
+                "eq": [
+                  "ctx.stateKind",
+                  "external"
+                ]
+              }
+            ]
+          },
+          "triples": [
+            [
+              "#hasTrigger",
+              "a",
+              ":ExternalTrigger"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "dataKind",
+              "PhysicalQuantity"
+            ]
+          },
+          "triples": [
+            [
+              "#sends",
+              "a",
+              ":PhysicalQuantity"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "dataKind",
+              "DataObject"
+            ]
+          },
+          "triples": [
+            [
+              "#sends",
+              "a",
+              ":DataObject"
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "control-output-basic",
+          "text": "设备应以100ms（±2ms）为周期向飞控计算机发送控制信号，允许误差不超过0.5V。",
+          "context": {
+            "topology": "",
+            "multiplicity": ""
+          },
+          "name": "控制输出示例"
+        }
+      ],
+      "ruleConclusions": {
+        "HasControlSignal": "控制输出应具有控制信号",
+        "HasReceiver": "控制输出应说明接收设备",
+        "HasTolerance": "物理量控制信号应具有允许误差"
+      },
+      "promptExample": "「设备应以100ms（±2ms）为周期向飞控计算机发送控制信号，允许误差不超过0.5V。」中，hasSubject=设备、hasPeriod=100ms、hasTimeError=±2ms、operator=发送、sends=控制信号、sendsTo=飞控计算机、hasTolerance=0.5V，其他字段为空。",
+      "generation": {
+        "segments": [
+          "{hasTrigger}，",
+          "{hasSubject}应",
+          "以{hasPeriod}",
+          "（{hasTimeError}）",
+          {
+            "when": [
+              "hasPeriod"
+            ],
+            "text": "为周期"
+          },
+          "{operator}{sends}",
+          "至{sendsTo}",
+          "，允许误差{hasTolerance}",
+          "。"
+        ]
+      },
+      "excludedValues": [
+        "",
+        "未知",
+        "不明确",
+        "待定",
+        "未提及",
+        "无",
+        "没有",
+        "未说明",
+        "null",
+        "None",
+        "N/A",
+        "无信息",
+        "未明确",
+        "尚未明确",
+        "未指定",
+        "未提供",
+        "未给出",
+        "略",
+        "无要求",
+        "发送方",
+        "接收方",
+        "端口",
+        "协议",
+        "待补充",
+        "待确认",
+        "待分配",
+        "未命名",
+        "某端口"
+      ],
+      "nodeIdentity": {},
+      "units": {
+        "毫秒": "ms",
+        "微秒": "us",
+        "μs": "us",
+        "秒": "s"
+      },
+      "disjointEvidence": [],
+      "levelValues": [
+        "系统",
+        "设备",
+        "软件",
+        "硬件"
+      ],
+      "extraction": {
+        "unit": "一条采样义务",
+        "preserve": "模型以空字符串表示未找到字段，API 的 evidence 为 null 表示无已定位原文。保存每个已定位值和字符起止位置。",
+        "portBinding": "按原文将端口关联到明确写出的采样设备。",
+        "outputFields": [
+          "matchedVariants",
+          "slots",
+          "evidence",
+          "violations",
+          "undetermined"
+        ]
+      }
+    },
+    {
+      "id": "T_Computation",
+      "label": "计算",
+      "requirementClass": "Computation",
+      "status": "configured",
+      "classification": "根据计算依据对输入数据进行计算，得到输出数据。",
+      "version": "2026-12-09",
+      "language": "zh-CN",
+      "notation": {
+        "[]": "必填或在对应条件下必填",
+        "{}": "按触发方式或对象类型选填"
+      },
+      "surface": "{'触发条件'，} '主语'应{以'周期时间' '时间误差'为周期}{根据'计算依据'}【计算】'目标量'{[，结果误差不超过'结果偏差']}。",
+      "slots": [
+        {
+          "id": "hasSubject",
+          "label": "主语",
+          "valueType": "OperationSubject",
+          "presence": "required",
+          "definition": "执行采样的主语。",
+          "patterns": [
+            "(?:^|[，,])\\s*(?P<v>[^，,。；;]{1,35}?)(?=应当|必须|应|须)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "operator",
+          "label": "操作词",
+          "valueType": "text",
+          "presence": "required",
+          "definition": "原文中的计算谓词。",
+          "patterns": [
+            "(?P<v>计算|解算)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasOutputData",
+          "label": "目标量",
+          "valueType": "Data",
+          "presence": "required",
+          "definition": "计算得到的目标量。",
+          "patterns": [
+            "(?:计算|解算|得到|输出)\\s*(?P<v>[^，,。；;]{1,100}?)(?=，|,|。|；|;|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasInputData",
+          "label": "输入数据",
+          "valueType": "Data",
+          "presence": "conditional",
+          "definition": "计算所依据的输入数据。",
+          "patterns": [
+            "(?:根据|由|输入)\\s*(?P<v>[^，,。；;]{1,100}?)(?=计算|解算|进行|，|,|。|；|;|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasBasis",
+          "label": "计算依据",
+          "valueType": "IORelation",
+          "presence": "required",
+          "definition": "计算所依据的公式、算法或输入参数。",
+          "patterns": [
+            "(?:根据|依据|通过)\\s*(?P<v>[^，,。；;]{1,100}?)(?=计算|解算|进行|，|,|。|；|;|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasResultDeviation",
+          "label": "结果偏差",
+          "valueType": "ResultDeviation",
+          "presence": "conditional",
+          "definition": "物理量计算结果的允许误差。",
+          "patterns": [
+            "(?:结果误差不超过|结果偏差|精度)\\s*(?P<v>(?:±\\s*)?\\d+(?:\\.\\d+)?\\s*(?:℃|°C|°|mV|V|mA|A|kPa|Pa|mm|cm|m/s|m|%|Hz|kHz|r/min))(?=\\s*[。，,；;]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasTrigger",
+          "label": "触发条件",
+          "valueType": "ResponsiveTrigger",
+          "presence": "conditional",
+          "definition": "启动采样的显式条件或事件。",
+          "patterns": [
+            "(?P<v>当[^，,。]{1,80}?(?:时|后))(?=[，,])"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasPeriod",
+          "label": "周期时间",
+          "valueType": "Period",
+          "presence": "conditional",
+          "definition": "周期数值及时间或频率单位。",
+          "patterns": [
+            "(?:以|每隔|周期为)\\s*(?P<v>\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))(?=\\s*(?:[（(，,]|为周期|采样|$))"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        },
+        {
+          "id": "hasTimeError",
+          "label": "时间误差",
+          "valueType": "TimeError",
+          "presence": "conditional",
+          "definition": "周期允许的时间偏差，含单位。",
+          "patterns": [
+            "(?:[（(]|允许误差(?:为)?\\s*)(?P<v>±\\s*\\d+(?:\\.\\d+)?\\s*(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))(?=\\s*[）),，。]|$)"
+          ],
+          "contextPattern": "",
+          "reject": "",
+          "validate": ""
+        }
+      ],
+      "verbs": [
+        "计算",
+        "解算"
+      ],
+      "triggerVariants": [
+        {
+          "id": "T_Computation_Responsive",
+          "surface": "['触发条件']，'主语'应{根据'计算依据'}【计算】'目标量'。",
+          "requires": [
+            "hasTrigger",
+            "hasBasis",
+            "hasOutputData"
+          ]
+        },
+        {
+          "id": "T_Computation_Periodic",
+          "surface": "'主语'应以'周期时间' '时间误差'为周期{根据'计算依据'}【计算】'目标量'。",
+          "requires": [
+            "hasPeriod",
+            "hasTimeError",
+            "hasBasis",
+            "hasOutputData"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "id": "P01",
+          "description": "明确计算主语和目标量",
+          "alwaysRequire": [
+            "hasSubject",
+            "hasOutputData"
+          ]
+        },
+        {
+          "id": "P02",
+          "description": "明确计算依据",
+          "alwaysRequire": [
+            "hasBasis"
+          ]
+        },
+        {
+          "id": "P03",
+          "description": "明确触发条件或周期",
+          "requireAny": [
+            "hasTrigger",
+            "hasPeriod"
+          ]
+        },
+        {
+          "id": "P04",
+          "description": "物理量结果需结果偏差要求",
+          "when": {
+            "slot": "hasOutputData",
+            "type": "PhysicalQuantity"
+          },
+          "require": [
+            "hasResultDeviation"
+          ]
+        },
+        {
+          "id": "P05",
+          "description": "周期计算明确单位和 time error",
+          "when": {
+            "present": "hasPeriod"
+          },
+          "require": [
+            "hasTimeError"
+          ],
+          "requireUnitOf": "hasPeriod"
+        },
+        {
+          "id": "P06",
+          "description": "核对内部触发状态的变化方式",
+          "when": {
+            "triggerUses": "internalState"
+          },
+          "requireEvidence": "其他需求定义同一内部变量或状态的变化方式"
+        }
+      ],
+      "scope": {
+        "operator": "operator",
+        "notSend": "(?:非计算|取消计算)",
+        "negative": "(?:不应|不得|禁止)\\s*(?:计算|解算)",
+        "ambiguous": "(?:可以|可选)\\s*(?:计算|解算)"
+      },
+      "derivations": [
+        [
+          "periodUnit",
+          "capture",
+          [
+            [
+              "hasPeriod",
+              "^\\d+(?:\\.\\d+)?\\s*(?P<v>(?:毫秒|微秒|纳秒|秒|分钟|赫兹|kHz|MHz|Hz|ms|[μµu]s|ns|min|s))$"
+            ]
+          ]
+        ],
+        [
+          "dataKind",
+          "classify",
+          [
+            "hasOutputData",
+            [
+              [
+                "(?:报文|帧|数据|信号|输入|字节|状态字|采样值)$",
+                "DataObject"
+              ],
+              [
+                "(?:温度|角度|速度|频率|电压|电流|压力|高度|时间|湿度|加速度)$",
+                "PhysicalQuantity"
+              ]
+            ]
+          ]
+        ],
+        [
+          "basisKind",
+          "classify",
+          [
+            "hasBasis",
+            [
+              [
+                "(?:公式|T\\s*=)",
+                "Formula"
+              ],
+              [
+                "(?:算法|解算方法)",
+                "Algorithm"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "rdfPlan": [
+        {
+          "when": true,
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":Computation"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasSubject",
+          "triples": [
+            [
+              "#requirement",
+              "hasSubject",
+              "#hasSubject"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":OperationSubject"
+            ],
+            [
+              "#hasSubject",
+              "label",
+              "@hasSubject"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasBasis",
+          "triples": [
+            [
+              "#requirement",
+              "hasBasis",
+              "#hasBasis"
+            ],
+            [
+              "#hasBasis",
+              "a",
+              ":IORelation"
+            ],
+            [
+              "#hasBasis",
+              "label",
+              "@hasBasis"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasInputData",
+          "triples": [
+            [
+              "#requirement",
+              "hasInputData",
+              "#hasInputData"
+            ],
+            [
+              "#hasInputData",
+              "a",
+              ":Data"
+            ],
+            [
+              "#hasInputData",
+              "label",
+              "@hasInputData"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasOutputData",
+          "triples": [
+            [
+              "#requirement",
+              "hasOutputData",
+              "#hasOutputData"
+            ],
+            [
+              "#hasOutputData",
+              "a",
+              ":Data"
+            ],
+            [
+              "#hasOutputData",
+              "label",
+              "@hasOutputData"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasResultDeviation",
+          "triples": [
+            [
+              "#requirement",
+              "hasResultDeviation",
+              "#hasResultDeviation"
+            ],
+            [
+              "#hasResultDeviation",
+              "a",
+              ":ResultDeviation"
+            ],
+            [
+              "#hasResultDeviation",
+              "label",
+              "@hasResultDeviation"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasTrigger",
+          "triples": [
+            [
+              "#requirement",
+              "hasTrigger",
+              "#hasTrigger"
+            ],
+            [
+              "#hasTrigger",
+              "a",
+              ":ResponsiveTrigger"
+            ],
+            [
+              "#hasTrigger",
+              "label",
+              "@hasTrigger"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasPeriod",
+          "triples": [
+            [
+              "#requirement",
+              "hasTrigger",
+              "#timeTrigger"
+            ],
+            [
+              "#timeTrigger",
+              "a",
+              ":TimeTrigger"
+            ]
+          ]
+        },
+        {
+          "when": "seen.hasPeriod",
+          "triples": [
+            [
+              "#timeTrigger",
+              "hasPeriod",
+              "#hasPeriod"
+            ],
+            [
+              "#hasPeriod",
+              "a",
+              ":Period"
+            ],
+            [
+              "#hasPeriod",
+              "label",
+              "@hasPeriod"
+            ]
+          ]
+        },
+        {
+          "when": "periodUnit",
+          "triples": [
+            [
+              "#hasPeriod",
+              "hasUnit",
+              "#periodUnit"
+            ],
+            [
+              "#periodUnit",
+              "a",
+              ":Unit"
+            ],
+            [
+              "#periodUnit",
+              "label",
+              "@periodUnit"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasPeriod",
+              "seen.hasTimeError"
+            ]
+          },
+          "triples": [
+            [
+              "#timeTrigger",
+              "hasTimeError",
+              "#hasTimeError"
+            ],
+            [
+              "#hasTimeError",
+              "a",
+              ":TimeError"
+            ],
+            [
+              "#hasTimeError",
+              "label",
+              "@hasTimeError"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "软件"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":SoftwareRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":Software"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "系统"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":SystemRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":System"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "设备"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":DeviceRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":Device"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "hasSubject",
+              "硬件"
+            ]
+          },
+          "triples": [
+            [
+              "#requirement",
+              "a",
+              ":HardwareRequirement"
+            ],
+            [
+              "#hasSubject",
+              "a",
+              ":Hardware"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "matches": [
+              "periodUnit",
+              "^(?:Hz|kHz|MHz|赫兹)$"
+            ]
+          },
+          "triples": [
+            [
+              "#periodUnit",
+              "a",
+              ":Frequency"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "matches": [
+              "periodUnit",
+              "^(?:毫秒|微秒|纳秒|秒|分钟|ms|[μµu]s|ns|min|s)$"
+            ]
+          },
+          "triples": [
+            [
+              "#periodUnit",
+              "a",
+              ":Time"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasTrigger",
+              {
+                "eq": [
+                  "ctx.stateKind",
+                  "internal"
+                ]
+              }
+            ]
+          },
+          "triples": [
+            [
+              "#hasTrigger",
+              "a",
+              ":InternalTrigger"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "all": [
+              "seen.hasTrigger",
+              {
+                "eq": [
+                  "ctx.stateKind",
+                  "external"
+                ]
+              }
+            ]
+          },
+          "triples": [
+            [
+              "#hasTrigger",
+              "a",
+              ":ExternalTrigger"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "dataKind",
+              "PhysicalQuantity"
+            ]
+          },
+          "triples": [
+            [
+              "#hasOutputData",
+              "a",
+              ":PhysicalQuantity"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "dataKind",
+              "DataObject"
+            ]
+          },
+          "triples": [
+            [
+              "#hasOutputData",
+              "a",
+              ":DataObject"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "basisKind",
+              "Formula"
+            ]
+          },
+          "triples": [
+            [
+              "#hasBasis",
+              "a",
+              ":Formula"
+            ]
+          ]
+        },
+        {
+          "when": {
+            "eq": [
+              "basisKind",
+              "Algorithm"
+            ]
+          },
+          "triples": [
+            [
+              "#hasBasis",
+              "a",
+              ":Algorithm"
+            ]
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "computation-basic",
+          "text": "设备应根据公式T=V×100计算目标温度，结果误差不超过2%。",
+          "context": {
+            "topology": "",
+            "multiplicity": ""
+          },
+          "name": "计算示例"
+        }
+      ],
+      "ruleConclusions": {
+        "HasBasis": "计算应具有计算依据",
+        "HasInputData": "计算应具有输入数据",
+        "HasOutputData": "计算应具有输出数据",
+        "HasResultDeviation": "物理量计算结果应具有结果偏差要求"
+      },
+      "promptExample": "「设备应根据公式T=V×100计算目标温度，结果误差不超过2%。」中，hasSubject=设备、operator=计算、hasBasis=公式T=V×100、hasOutputData=目标温度、hasResultDeviation=2%，其他字段为空。",
+      "generation": {
+        "segments": [
+          "{hasTrigger}，",
+          "{hasSubject}应",
+          "以{hasPeriod}",
+          "（{hasTimeError}）",
+          {
+            "when": [
+              "hasPeriod"
+            ],
+            "text": "为周期"
+          },
+          "根据{hasBasis}",
+          "{operator}{hasOutputData}",
+          "，结果误差不超过{hasResultDeviation}",
+          "。"
+        ]
+      },
+      "excludedValues": [
+        "",
+        "未知",
+        "不明确",
+        "待定",
+        "未提及",
+        "无",
+        "没有",
+        "未说明",
+        "null",
+        "None",
+        "N/A",
+        "无信息",
+        "未明确",
+        "尚未明确",
+        "未指定",
+        "未提供",
+        "未给出",
+        "略",
+        "无要求",
+        "发送方",
+        "接收方",
+        "端口",
+        "协议",
+        "待补充",
+        "待确认",
+        "待分配",
+        "未命名",
+        "某端口"
+      ],
+      "nodeIdentity": {},
+      "units": {
+        "毫秒": "ms",
+        "微秒": "us",
+        "μs": "us",
+        "秒": "s"
+      },
+      "disjointEvidence": [],
+      "levelValues": [
+        "系统",
+        "设备",
+        "软件",
+        "硬件"
+      ],
+      "extraction": {
+        "unit": "一条采样义务",
+        "preserve": "模型以空字符串表示未找到字段，API 的 evidence 为 null 表示无已定位原文。保存每个已定位值和字符起止位置。",
+        "portBinding": "按原文将端口关联到明确写出的采样设备。",
+        "outputFields": [
+          "matchedVariants",
+          "slots",
+          "evidence",
+          "violations",
+          "undetermined"
+        ]
+      }
+    },
+    {
+      "id": "T_CommandStorage",
+      "label": "命令式存储",
+      "requirementClass": "CommandStorage",
+      "status": "placeholder",
+      "slots": [],
+      "rdfPlan": []
+    }
+  ]
+}

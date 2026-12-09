@@ -1,0 +1,214 @@
+{
+  "namespace": "https://example.org/avsend#",
+  "rules": [
+    {
+      "id": "Q01",
+      "title": "本条须明确发送方、发送端口、发送内容和通信协议",
+      "slots": [
+        "sender",
+        "senderPort",
+        "payload",
+        "protocol"
+      ],
+      "advice": "请补充本次发送的{missing}，采用项目中可以辨认的名称或标识。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && true && (!((EXISTS { $this :sender ?item . ?item a :Party . FILTER(isIRI(?item)) } && EXISTS { $this :senderPort ?item . ?item a :Port . FILTER(isIRI(?item)) } && EXISTS { $this :payload ?p . } && EXISTS { $this :protocol ?item . ?item a :Protocol . FILTER(isIRI(?item)) }))))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(true)) && false) || (true && (!((!((EXISTS { $this :sender ?item . ?item a :Party . FILTER(isIRI(?item)) } && EXISTS { $this :senderPort ?item . ?item a :Port . FILTER(isIRI(?item)) } && EXISTS { $this :payload ?p . } && EXISTS { $this :protocol ?item . ?item a :Protocol . FILTER(isIRI(?item)) }))))) && false))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(true)) && (!(false)))"
+      }
+    },
+    {
+      "id": "Q02",
+      "title": "层级与发送内容类型应相容",
+      "slots": [
+        "level",
+        "payload"
+      ],
+      "advice": "核对发送内容的类型。软件级应描述数据对象，例如采样数据或报文；物理输出需核对所属层级。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && true && (EXISTS { $this :level :Software . } && EXISTS { $this :payload/a :PhysicalQuantity }))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(true)) && false) || (true && (!((EXISTS { $this :level :Software . } && EXISTS { $this :payload/a :PhysicalQuantity }))) && (!((EXISTS { $this :level ?l . FILTER(?l IN (:Software,:Device,:Hardware)) } && (EXISTS { $this :payload/a :PhysicalQuantity } || EXISTS { $this :payload/a :DataObject }))))))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(true)) && (!(false)))"
+      }
+    },
+    {
+      "id": "Q03",
+      "title": "物理属性须有匹配的允许误差",
+      "slots": [
+        "physicalTolerance",
+        "payload"
+      ],
+      "advice": "请为具体物理属性补充标称值、允许误差数值和单位，并说明误差针对哪项属性。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && EXISTS { $this :payload/a :PhysicalQuantity } && ((!(EXISTS { $this :payload/:attribute ?q })) || EXISTS { $this :payload/:attribute ?q . FILTER NOT EXISTS { ?q :unit ?u ; :value ?v ; :tolerance ?t . ?t :value ?e ; :unit ?eu . FILTER(datatype(?e)=xsd:decimal && ?e>=0 && (?u=?eu || ?eu IN (\"ppm\",\"%\"))) } }))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(EXISTS { $this :payload/a :PhysicalQuantity })) && (!((EXISTS { $this :payload/a :PhysicalQuantity } || EXISTS { $this :payload/a :DataObject })))) || (EXISTS { $this :payload/a :PhysicalQuantity } && (!(((!(EXISTS { $this :payload/:attribute ?q })) || EXISTS { $this :payload/:attribute ?q . FILTER NOT EXISTS { ?q :unit ?u ; :value ?v ; :tolerance ?t . ?t :value ?e ; :unit ?eu . FILTER(datatype(?e)=xsd:decimal && ?e>=0 && (?u=?eu || ?eu IN (\"ppm\",\"%\"))) } }))) && false))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(EXISTS { $this :payload/a :PhysicalQuantity })) && (!((!((EXISTS { $this :payload/a :PhysicalQuantity } || EXISTS { $this :payload/a :DataObject }))))))"
+      }
+    },
+    {
+      "id": "Q04",
+      "title": "触发条件或周期至少一种",
+      "slots": [
+        "activation",
+        "period"
+      ],
+      "advice": "请明确可判定的启动事件或发送周期；状态持续期间与进入该状态是两种不同的条件。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && true && (!((EXISTS { $this :activation/a :Periodic } || EXISTS { $this :activation/a :Conditional } || EXISTS { $this :guardAmbiguous true . }))))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(true)) && false) || (true && (!((!((EXISTS { $this :activation/a :Periodic } || EXISTS { $this :activation/a :Conditional } || EXISTS { $this :guardAmbiguous true . }))))) && (EXISTS { $this :guardAmbiguous true . } && (!((EXISTS { $this :activation/a :Periodic } || EXISTS { $this :activation/a :Conditional }))))))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(true)) && (!(false)))"
+      }
+    },
+    {
+      "id": "Q05",
+      "title": "条件满足至发送完成须有响应上限",
+      "slots": [
+        "activation",
+        "response"
+      ],
+      "advice": "请给出从条件满足到本次发送完成的响应上限及单位，或核实与本条对应的响应定义。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && EXISTS { $this :activation/a :Conditional } && ((!(EXISTS { $this :response ?d ; :identifier ?id . ?d a :ResponseDefinition ; :scopeId ?id ; :startEvent \"trigger\" ; :endEvent \"complete\" ; :limit ?q . ?q :value ?v ; :unit ?u . FILTER(datatype(?v)=xsd:decimal && ?v >= 0 && ?u IN (\"ms\",\"s\",\"us\")) })) && EXISTS { $this :evidenceComplete true . }))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(EXISTS { $this :activation/a :Conditional })) && (EXISTS { $this :guardAmbiguous true . } && (!(EXISTS { $this :activation/a :Conditional })))) || (EXISTS { $this :activation/a :Conditional } && (!(((!(EXISTS { $this :response ?d ; :identifier ?id . ?d a :ResponseDefinition ; :scopeId ?id ; :startEvent \"trigger\" ; :endEvent \"complete\" ; :limit ?q . ?q :value ?v ; :unit ?u . FILTER(datatype(?v)=xsd:decimal && ?v >= 0 && ?u IN (\"ms\",\"s\",\"us\")) })) && EXISTS { $this :evidenceComplete true . }))) && (!(EXISTS { $this :response ?d ; :identifier ?id . ?d a :ResponseDefinition ; :scopeId ?id ; :startEvent \"trigger\" ; :endEvent \"complete\" ; :limit ?q . ?q :value ?v ; :unit ?u . FILTER(datatype(?v)=xsd:decimal && ?v >= 0 && ?u IN (\"ms\",\"s\",\"us\")) }))))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(EXISTS { $this :activation/a :Conditional })) && (!((EXISTS { $this :guardAmbiguous true . } && (!(EXISTS { $this :activation/a :Conditional }))))))"
+      }
+    },
+    {
+      "id": "Q06",
+      "title": "内部条件须关联同一状态的其他变化需求",
+      "slots": [
+        "activation"
+      ],
+      "advice": "请关联说明该内部状态如何变化的其他需求，核实状态名和来源编号。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && EXISTS { $this :activation ?a . ?a a :Conditional ; :internal true } && (EXISTS { $this :activation ?a ; :identifier ?id . ?a a :Conditional ; :internal true . FILTER NOT EXISTS { ?a :triggerKey ?k ; :stateRef ?ref . ?ref a :StateDefinition ; :stateKey ?k ; :sourceId ?other . FILTER(?other != ?id) } } && EXISTS { $this :evidenceComplete true . }))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(EXISTS { $this :activation ?a . ?a a :Conditional ; :internal true })) && (EXISTS { $this :activation ?a . ?a a :Conditional . FILTER NOT EXISTS { ?a :internal ?k } } || (EXISTS { $this :guardAmbiguous true . } && (!(EXISTS { $this :activation/a :Conditional }))))) || (EXISTS { $this :activation ?a . ?a a :Conditional ; :internal true } && (!((EXISTS { $this :activation ?a ; :identifier ?id . ?a a :Conditional ; :internal true . FILTER NOT EXISTS { ?a :triggerKey ?k ; :stateRef ?ref . ?ref a :StateDefinition ; :stateKey ?k ; :sourceId ?other . FILTER(?other != ?id) } } && EXISTS { $this :evidenceComplete true . }))) && (EXISTS { $this :activation ?a ; :identifier ?id . ?a a :Conditional ; :internal true . FILTER NOT EXISTS { ?a :triggerKey ?k ; :stateRef ?ref . ?ref a :StateDefinition ; :stateKey ?k ; :sourceId ?other . FILTER(?other != ?id) } } || EXISTS { $this :activation ?a . ?a a :Conditional . FILTER NOT EXISTS { ?a :internal ?k } })))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(EXISTS { $this :activation ?a . ?a a :Conditional ; :internal true })) && (!((EXISTS { $this :activation ?a . ?a a :Conditional . FILTER NOT EXISTS { ?a :internal ?k } } || (EXISTS { $this :guardAmbiguous true . } && (!(EXISTS { $this :activation/a :Conditional })))))))"
+      }
+    },
+    {
+      "id": "Q07",
+      "title": "每个发送周期须有数值、单位及时间误差",
+      "slots": [
+        "period",
+        "periodTolerance"
+      ],
+      "advice": "请给出周期正数值、时间单位及允许误差，例如“每隔 500 ms（允许误差 ±5 ms）”。示例数值须由业务确认。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && EXISTS { $this :activation/a :Periodic } && EXISTS { $this :activation ?a . ?a a :Periodic . FILTER NOT EXISTS { ?a :period ?q . ?q :value ?v ; :unit ?u ; :tolerance ?err . ?err :value ?e ; :unit ?eu . FILTER(datatype(?v)=xsd:decimal && datatype(?e)=xsd:decimal && ?v>0 && ?e>=0 && ?u IN (\"ms\",\"s\",\"us\") && ?eu IN (\"ms\",\"s\",\"us\")) } })",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(EXISTS { $this :activation/a :Periodic })) && false) || (EXISTS { $this :activation/a :Periodic } && (!(EXISTS { $this :activation ?a . ?a a :Periodic . FILTER NOT EXISTS { ?a :period ?q . ?q :value ?v ; :unit ?u ; :tolerance ?err . ?err :value ?e ; :unit ?eu . FILTER(datatype(?v)=xsd:decimal && datatype(?e)=xsd:decimal && ?v>0 && ?e>=0 && ?u IN (\"ms\",\"s\",\"us\") && ?eu IN (\"ms\",\"s\",\"us\")) } })) && false))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(EXISTS { $this :activation/a :Periodic })) && (!(false)))"
+      }
+    },
+    {
+      "id": "Q08",
+      "title": "连续发送须有次数与带容差的间隔",
+      "slots": [
+        "repeatCount",
+        "repeatInterval",
+        "repeatTolerance"
+      ],
+      "advice": "请确认每次启动发送一次还是一组。连续多次时，补充次数、相邻发送的间隔及间隔容差。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && EXISTS { $this :multiplicity :Burst . } && ((!(EXISTS { $this :repeat ?d ; :identifier ?id . ?d a :RepeatDefinition ; :scopeId ?id ; :count ?n ; :interval ?q . FILTER(datatype(?n)=xsd:integer && ?n>=2) ?q :value ?v ; :unit ?u ; :tolerance ?err . ?err :value ?e ; :unit ?eu . FILTER(datatype(?v)=xsd:decimal && datatype(?e)=xsd:decimal && ?v>0 && ?e>=0 && ?u IN (\"ms\",\"s\",\"us\") && ?eu IN (\"ms\",\"s\",\"us\")) })) && EXISTS { $this :evidenceComplete true . }))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(EXISTS { $this :multiplicity :Burst . })) && (!((EXISTS { $this :multiplicity :Single . } || EXISTS { $this :multiplicity :Burst . })))) || (EXISTS { $this :multiplicity :Burst . } && (!(((!(EXISTS { $this :repeat ?d ; :identifier ?id . ?d a :RepeatDefinition ; :scopeId ?id ; :count ?n ; :interval ?q . FILTER(datatype(?n)=xsd:integer && ?n>=2) ?q :value ?v ; :unit ?u ; :tolerance ?err . ?err :value ?e ; :unit ?eu . FILTER(datatype(?v)=xsd:decimal && datatype(?e)=xsd:decimal && ?v>0 && ?e>=0 && ?u IN (\"ms\",\"s\",\"us\") && ?eu IN (\"ms\",\"s\",\"us\")) })) && EXISTS { $this :evidenceComplete true . }))) && (!(EXISTS { $this :repeat ?d ; :identifier ?id . ?d a :RepeatDefinition ; :scopeId ?id ; :count ?n ; :interval ?q . FILTER(datatype(?n)=xsd:integer && ?n>=2) ?q :value ?v ; :unit ?u ; :tolerance ?err . ?err :value ?e ; :unit ?eu . FILTER(datatype(?v)=xsd:decimal && datatype(?e)=xsd:decimal && ?v>0 && ?e>=0 && ?u IN (\"ms\",\"s\",\"us\") && ?eu IN (\"ms\",\"s\",\"us\")) }))))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(EXISTS { $this :multiplicity :Burst . })) && (!((!((EXISTS { $this :multiplicity :Single . } || EXISTS { $this :multiplicity :Burst . }))))))"
+      }
+    },
+    {
+      "id": "Q09",
+      "title": "须能解析本内容的格式或物理特征定义",
+      "slots": [
+        "payload",
+        "format"
+      ],
+      "advice": "请给出本内容的具体格式或物理特征；若只引用文档，请核对该条款确实定义了本次内容。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && true && (EXISTS { $this :payload ?p . FILTER NOT EXISTS { $this :format ?d . ?d a :FormatDefinition ; :definesPayload ?p ; :sourceId ?id . FILTER(STRLEN(?id)>0) } } && EXISTS { $this :evidenceComplete true . }))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(true)) && false) || (true && (!((EXISTS { $this :payload ?p . FILTER NOT EXISTS { $this :format ?d . ?d a :FormatDefinition ; :definesPayload ?p ; :sourceId ?id . FILTER(STRLEN(?id)>0) } } && EXISTS { $this :evidenceComplete true . }))) && (EXISTS { $this :payload ?p . FILTER NOT EXISTS { $this :format ?d . ?d a :FormatDefinition ; :definesPayload ?p ; :sourceId ?id . FILTER(STRLEN(?id)>0) } } || (!(EXISTS { $this :payload ?p . })))))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(true)) && (!(false)))"
+      }
+    },
+    {
+      "id": "Q10",
+      "title": "同一总线有多个设备时须明确接收方",
+      "slots": [
+        "receiver"
+      ],
+      "advice": "请核对该总线连接几个设备。多设备共用时，应指明接收方并给出其端口。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && (EXISTS { $this :communicationContext/a :MultiDeviceBus } || EXISTS { $this :communicationContext ?bus . ?bus a :Bus ; :hasDevice ?d1, ?d2 . FILTER(isIRI(?d1) && isIRI(?d2) && ?d1 != ?d2) }) && (!(EXISTS { $this :receiver ?item . ?item a :Party . FILTER(isIRI(?item)) })))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!((EXISTS { $this :communicationContext/a :MultiDeviceBus } || EXISTS { $this :communicationContext ?bus . ?bus a :Bus ; :hasDevice ?d1, ?d2 . FILTER(isIRI(?d1) && isIRI(?d2) && ?d1 != ?d2) }))) && (!(((EXISTS { $this :communicationContext/a :MultiDeviceBus } || EXISTS { $this :communicationContext ?bus . ?bus a :Bus ; :hasDevice ?d1, ?d2 . FILTER(isIRI(?d1) && isIRI(?d2) && ?d1 != ?d2) }) || EXISTS { $this :communicationContext/a :SingleTargetConnection })))) || ((EXISTS { $this :communicationContext/a :MultiDeviceBus } || EXISTS { $this :communicationContext ?bus . ?bus a :Bus ; :hasDevice ?d1, ?d2 . FILTER(isIRI(?d1) && isIRI(?d2) && ?d1 != ?d2) }) && (!((!(EXISTS { $this :receiver ?item . ?item a :Party . FILTER(isIRI(?item)) })))) && false))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!((EXISTS { $this :communicationContext/a :MultiDeviceBus } || EXISTS { $this :communicationContext ?bus . ?bus a :Bus ; :hasDevice ?d1, ?d2 . FILTER(isIRI(?d1) && isIRI(?d2) && ?d1 != ?d2) }))) && (!((!(((EXISTS { $this :communicationContext/a :MultiDeviceBus } || EXISTS { $this :communicationContext ?bus . ?bus a :Bus ; :hasDevice ?d1, ?d2 . FILTER(isIRI(?d1) && isIRI(?d2) && ?d1 != ?d2) }) || EXISTS { $this :communicationContext/a :SingleTargetConnection }))))))"
+      }
+    },
+    {
+      "id": "T11",
+      "title": "模板④须明确相邻两次间隔的观测事件",
+      "slots": [
+        "intervalEvent"
+      ],
+      "advice": "请说明间隔量的是相邻两次帧开始、帧结束还是其他可观察事件。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && EXISTS { $this :multiplicity :Burst . } && ((!(EXISTS { $this :repeat ?d ; :identifier ?id . ?d :scopeId ?id ; :intervalEvent ?a . FILTER(STRLEN(?a)>0) })) && EXISTS { $this :evidenceComplete true . }))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(EXISTS { $this :multiplicity :Burst . })) && (!((EXISTS { $this :multiplicity :Single . } || EXISTS { $this :multiplicity :Burst . })))) || (EXISTS { $this :multiplicity :Burst . } && (!(((!(EXISTS { $this :repeat ?d ; :identifier ?id . ?d :scopeId ?id ; :intervalEvent ?a . FILTER(STRLEN(?a)>0) })) && EXISTS { $this :evidenceComplete true . }))) && (!(EXISTS { $this :repeat/:intervalEvent ?a }))))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(EXISTS { $this :multiplicity :Burst . })) && (!((!((EXISTS { $this :multiplicity :Single . } || EXISTS { $this :multiplicity :Burst . }))))))"
+      }
+    },
+    {
+      "id": "L01",
+      "title": "所属层级必须明确",
+      "slots": [
+        "level"
+      ],
+      "advice": "请明确设备级、软件级或硬件级。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && true && (!(EXISTS { $this :level ?l . FILTER(?l IN (:Software,:Device,:Hardware)) })))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(true)) && false) || (true && (!((!(EXISTS { $this :level ?l . FILTER(?l IN (:Software,:Device,:Hardware)) })))) && false))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(true)) && (!(false)))"
+      }
+    },
+    {
+      "id": "P01",
+      "title": "发送方须有本次选用且归属该方的发送端口",
+      "slots": [
+        "sender",
+        "senderPort"
+      ],
+      "advice": "请写明发送方本次使用的发送端口，并核对该端口的归属。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && EXISTS { $this :sender ?who . } && ((!(EXISTS { $this :senderPort ?item . ?item a :Port . FILTER(isIRI(?item)) })) || EXISTS { $this :senderPort ?p . ?p :portOf ?owner . FILTER NOT EXISTS { $this :sender ?owner } } || (EXISTS { $this :sender ?who . FILTER NOT EXISTS { $this :senderPort ?p . ?p a :Port ; :portOf ?who . FILTER(isIRI(?p)) } } && (!(EXISTS { $this :senderPort ?p . FILTER NOT EXISTS { ?p :portOf ?owner } })))))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(EXISTS { $this :sender ?who . })) && false) || (EXISTS { $this :sender ?who . } && (!(((!(EXISTS { $this :senderPort ?item . ?item a :Port . FILTER(isIRI(?item)) })) || EXISTS { $this :senderPort ?p . ?p :portOf ?owner . FILTER NOT EXISTS { $this :sender ?owner } } || (EXISTS { $this :sender ?who . FILTER NOT EXISTS { $this :senderPort ?p . ?p a :Port ; :portOf ?who . FILTER(isIRI(?p)) } } && (!(EXISTS { $this :senderPort ?p . FILTER NOT EXISTS { ?p :portOf ?owner } })))))) && EXISTS { $this :senderPort ?p . FILTER NOT EXISTS { ?p :portOf ?owner } }))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(EXISTS { $this :sender ?who . })) && (!(false)))"
+      }
+    },
+    {
+      "id": "P02",
+      "title": "接收方须有本次选用且归属该方的接收端口",
+      "slots": [
+        "receiver",
+        "receiverPort"
+      ],
+      "advice": "原句已指明接收方，请补充它用于本次接收的端口，并核对端口归属。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && EXISTS { $this :receiver ?who . } && ((!(EXISTS { $this :receiverPort ?item . ?item a :Port . FILTER(isIRI(?item)) })) || EXISTS { $this :receiverPort ?p . ?p :portOf ?owner . FILTER NOT EXISTS { $this :receiver ?owner } } || (EXISTS { $this :receiver ?who . FILTER NOT EXISTS { $this :receiverPort ?p . ?p a :Port ; :portOf ?who . FILTER(isIRI(?p)) } } && (!(EXISTS { $this :receiverPort ?p . FILTER NOT EXISTS { ?p :portOf ?owner } })))))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(EXISTS { $this :receiver ?who . })) && false) || (EXISTS { $this :receiver ?who . } && (!(((!(EXISTS { $this :receiverPort ?item . ?item a :Port . FILTER(isIRI(?item)) })) || EXISTS { $this :receiverPort ?p . ?p :portOf ?owner . FILTER NOT EXISTS { $this :receiver ?owner } } || (EXISTS { $this :receiver ?who . FILTER NOT EXISTS { $this :receiverPort ?p . ?p a :Port ; :portOf ?who . FILTER(isIRI(?p)) } } && (!(EXISTS { $this :receiverPort ?p . FILTER NOT EXISTS { ?p :portOf ?owner } })))))) && EXISTS { $this :receiverPort ?p . FILTER NOT EXISTS { ?p :portOf ?owner } }))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(EXISTS { $this :receiver ?who . })) && (!(false)))"
+      }
+    },
+    {
+      "id": "P03",
+      "title": "接收端口须有明确接收方",
+      "slots": [
+        "receiver",
+        "receiverPort"
+      ],
+      "advice": "已给出接收端口，请说明该端口属于哪个接收方。",
+      "conditions": {
+        "不满足": "(EXISTS { $this :parseComplete true . } && EXISTS { $this :receiverPort ?p . } && (!(EXISTS { $this :receiver ?item . ?item a :Party . FILTER(isIRI(?item)) })))",
+        "待判定": "((!(EXISTS { $this :parseComplete true . })) || ((!(EXISTS { $this :receiverPort ?p . })) && false) || (EXISTS { $this :receiverPort ?p . } && (!((!(EXISTS { $this :receiver ?item . ?item a :Party . FILTER(isIRI(?item)) })))) && false))",
+        "不适用": "(EXISTS { $this :parseComplete true . } && (!(EXISTS { $this :receiverPort ?p . })) && (!(false)))"
+      }
+    }
+  ]
+}

@@ -1,0 +1,470 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rdf:RDF xmlns="https://example.org/avionics/combined-requirements#" xmlns:rule="https://example.org/avionics/combined-requirements/rules#" xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:swrl="http://www.w3.org/2003/11/swrl#" xml:base="https://example.org/avionics/combined-requirements">
+  <owl:Ontology rdf:about="https://example.org/avionics/combined-requirements/rules">
+    <rdfs:label xml:lang="zh">合并需求元模型 · SWRL规则版</rdfs:label>
+    <rdfs:comment xml:lang="zh">依据《元模型（合并） - 副本(1).pptx》第 1 页。四条 SWRL 规则的结论引用 rules# 命名空间中的 OWL 约束类。规则注释记载约束及 PPT 原式。</rdfs:comment>
+  </owl:Ontology>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Requirement">
+    <rdfs:label xml:lang="zh">需求</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#AtomicRequirement">
+    <rdfs:label xml:lang="zh">原子需求</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#Requirement"/>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/avionics/combined-requirements#hasSubject"/>
+        <owl:allValuesFrom rdf:resource="https://example.org/avionics/combined-requirements#OperationSubject"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#SystemRequirement">
+    <rdfs:label xml:lang="zh">系统需求</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#Requirement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#HardwareRequirement">
+    <rdfs:label xml:lang="zh">硬件需求</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#Requirement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#DeviceRequirement">
+    <rdfs:label xml:lang="zh">设备需求</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#Requirement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#SoftwareRequirement">
+    <rdfs:label xml:lang="zh">软件需求</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#Requirement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#OperationSubject">
+    <rdfs:label xml:lang="zh">操作主体</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#System">
+    <rdfs:label xml:lang="zh">系统</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#OperationSubject"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Hardware">
+    <rdfs:label xml:lang="zh">硬件</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#OperationSubject"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Device">
+    <rdfs:label xml:lang="zh">设备</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#OperationSubject"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Software">
+    <rdfs:label xml:lang="zh">软件</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#OperationSubject"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#OperationObject">
+    <rdfs:label xml:lang="zh">操作对象</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#TriggerCondition">
+    <rdfs:label xml:lang="zh">触发条件</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#TimeTrigger">
+    <rdfs:label xml:lang="zh">时间触发</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#TriggerCondition"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#ResponsiveTrigger">
+    <rdfs:label xml:lang="zh">响应式触发</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#TriggerCondition"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#InternalTrigger">
+    <rdfs:label xml:lang="zh">内部触发</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#ResponsiveTrigger"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#ExternalTrigger">
+    <rdfs:label xml:lang="zh">外部触发</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#ResponsiveTrigger"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Period">
+    <rdfs:label xml:lang="zh">周期时间</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#TimeError">
+    <rdfs:label xml:lang="zh">时间误差</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Unit">
+    <rdfs:label xml:lang="zh">单位</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Frequency">
+    <rdfs:label xml:lang="zh">频率</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#Unit"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Time">
+    <rdfs:label xml:lang="zh">时间</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#Unit"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#SamplingRequirement">
+    <rdfs:label xml:lang="zh">采样</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#AtomicRequirement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#ControlOutput">
+    <rdfs:label xml:lang="zh">控制输出</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#AtomicRequirement"/>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/avionics/combined-requirements#hasTolerance"/>
+        <owl:allValuesFrom rdf:resource="https://example.org/avionics/combined-requirements#AllowedTolerance"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Calculation">
+    <rdfs:label xml:lang="zh">计算</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#AtomicRequirement"/>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/avionics/combined-requirements#hasTolerance"/>
+        <owl:allValuesFrom rdf:resource="https://example.org/avionics/combined-requirements#ResultDeviationRequirement"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#CommandStorage">
+    <rdfs:label xml:lang="zh">命令式存储</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#AtomicRequirement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#SamplingData">
+    <rdfs:label xml:lang="zh">采样数据</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#PhysicalQuantity">
+    <rdfs:label xml:lang="zh">物理量</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#SamplingData"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#DataObject">
+    <rdfs:label xml:lang="zh">数据对象</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#SamplingData"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#SamplingAccuracy">
+    <rdfs:label xml:lang="zh">采样精度</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Protocol">
+    <rdfs:label xml:lang="zh">协议</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Port">
+    <rdfs:label xml:lang="zh">端口</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#ResponseTime">
+    <rdfs:label xml:lang="zh">响应时间</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#ControlSignal">
+    <rdfs:label xml:lang="zh">控制信号</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#AllowedTolerance">
+    <rdfs:label xml:lang="zh">允许误差</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#CalculationBasis">
+    <rdfs:label xml:lang="zh">计算依据</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#ResultDeviationRequirement">
+    <rdfs:label xml:lang="zh">结果偏差要求</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Data">
+    <rdfs:label xml:lang="zh">数据</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#InputData">
+    <rdfs:label xml:lang="zh">输入数据</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#StorageEntity">
+    <rdfs:label xml:lang="zh">存储实体</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasSubject">
+    <rdfs:label xml:lang="zh">具有操作主体</rdfs:label>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#OperationSubject"/>
+    <rdfs:comment xml:lang="zh">PPT 图中为原子需求与操作主体的关联。系统需求的主体类型另由第 1 条公式约束。</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasObject">
+    <rdfs:label xml:lang="zh">具有操作对象</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#AtomicRequirement"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#OperationObject"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasTrigger">
+    <rdfs:label xml:lang="zh">具有触发条件</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#AtomicRequirement"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#TriggerCondition"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasPeriod">
+    <rdfs:label xml:lang="zh">具有周期时间</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#TimeTrigger"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Period"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasTimeError">
+    <rdfs:label xml:lang="zh">具有时间误差</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#TimeTrigger"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#TimeError"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasUnit">
+    <rdfs:label xml:lang="zh">具有单位</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Period"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Unit"/>
+    <rdfs:comment xml:lang="zh">PPT 中周期时间与单位之间的关联未命名，hasUnit 为 OWL 属性标识。</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasData">
+    <rdfs:label xml:lang="zh">具有采样数据</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#SamplingRequirement"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#SamplingData"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#samples">
+    <rdfs:label xml:lang="zh">对设备采样</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#SamplingRequirement"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Device"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasAccuracy">
+    <rdfs:label xml:lang="zh">具有采样精度</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#SamplingRequirement"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#SamplingAccuracy"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasConstraint">
+    <rdfs:label xml:lang="zh">具有响应时间约束</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Device"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#ResponseTime"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasProtocol">
+    <rdfs:label xml:lang="zh">使用协议</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Device"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Protocol"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasPort">
+    <rdfs:label xml:lang="zh">具有端口</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Device"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Port"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#sendsTo">
+    <rdfs:label xml:lang="zh">发送至设备</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#ControlOutput"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Device"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#sends">
+    <rdfs:label xml:lang="zh">发送控制信号</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#ControlOutput"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#ControlSignal"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasTolerance">
+    <rdfs:label xml:lang="zh">具有容差</rdfs:label>
+    <rdfs:domain>
+      <owl:Class>
+        <owl:unionOf rdf:parseType="Collection">
+          <owl:Class rdf:about="https://example.org/avionics/combined-requirements#ControlOutput"/>
+          <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Calculation"/>
+        </owl:unionOf>
+      </owl:Class>
+    </rdfs:domain>
+    <rdfs:range>
+      <owl:Class>
+        <owl:unionOf rdf:parseType="Collection">
+          <owl:Class rdf:about="https://example.org/avionics/combined-requirements#AllowedTolerance"/>
+          <owl:Class rdf:about="https://example.org/avionics/combined-requirements#ResultDeviationRequirement"/>
+        </owl:unionOf>
+      </owl:Class>
+    </rdfs:range>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasBasis">
+    <rdfs:label xml:lang="zh">具有计算依据</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Calculation"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#CalculationBasis"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#input">
+    <rdfs:label xml:lang="zh">计算输入</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Calculation"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Data"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#output">
+    <rdfs:label xml:lang="zh">计算输出</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Calculation"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Data"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#receives">
+    <rdfs:label xml:lang="zh">接收输入数据</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#CommandStorage"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#InputData"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#stores">
+    <rdfs:label xml:lang="zh">存入存储实体</rdfs:label>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#CommandStorage"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#StorageEntity"/>
+  </owl:ObjectProperty>
+  <swrl:Variable rdf:about="https://example.org/avionics/combined-requirements#r"/>
+  <swrl:Variable rdf:about="https://example.org/avionics/combined-requirements#d"/>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements/rules#HasSystemSubject">
+    <rdfs:comment xml:lang="zh">hasSubject some System</rdfs:comment>
+    <owl:equivalentClass>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/avionics/combined-requirements#hasSubject"/>
+        <owl:someValuesFrom rdf:resource="https://example.org/avionics/combined-requirements#System"/>
+      </owl:Restriction>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements/rules#HasAtLeastOneTrigger">
+    <rdfs:comment xml:lang="zh">hasTrigger min 1 TriggerCondition</rdfs:comment>
+    <owl:equivalentClass>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/avionics/combined-requirements#hasTrigger"/>
+        <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+        <owl:onClass rdf:resource="https://example.org/avionics/combined-requirements#TriggerCondition"/>
+      </owl:Restriction>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements/rules#HasSamplingAccuracy">
+    <rdfs:comment xml:lang="zh">hasAccuracy some SamplingAccuracy</rdfs:comment>
+    <owl:equivalentClass>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/avionics/combined-requirements#hasAccuracy"/>
+        <owl:someValuesFrom rdf:resource="https://example.org/avionics/combined-requirements#SamplingAccuracy"/>
+      </owl:Restriction>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements/rules#HasZeroSamplingAccuracy">
+    <rdfs:comment xml:lang="zh">hasAccuracy exactly 0 SamplingAccuracy</rdfs:comment>
+    <owl:equivalentClass>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="https://example.org/avionics/combined-requirements#hasAccuracy"/>
+        <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">0</owl:qualifiedCardinality>
+        <owl:onClass rdf:resource="https://example.org/avionics/combined-requirements#SamplingAccuracy"/>
+      </owl:Restriction>
+    </owl:equivalentClass>
+  </owl:Class>
+  <swrl:Imp>
+    <rdfs:label>SystemSubject</rdfs:label>
+    <rdfs:comment xml:lang="zh">OWL 结论 hasSubject some System
+
+PPT 第 1 页原式
+if SystemRequirements(?a) -&gt; 存在System(?b)  ^ hasSubject(?a, ?b)</rdfs:comment>
+    <swrl:body rdf:parseType="Collection">
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements#SystemRequirement"/>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+      </swrl:ClassAtom>
+    </swrl:body>
+    <swrl:head rdf:parseType="Collection">
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements/rules#HasSystemSubject">
+          </swrl:classPredicate>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+      </swrl:ClassAtom>
+    </swrl:head>
+  </swrl:Imp>
+  <swrl:Imp>
+    <rdfs:label>RULE-16</rdfs:label>
+    <rdfs:comment xml:lang="zh">OWL 结论 hasTrigger min 1 TriggerCondition
+
+PPT 第 1 页原式
+if AtomicRequirement(?a) -&gt; ≥1 每个需求至少有一个触发条件 ≥1</rdfs:comment>
+    <swrl:body rdf:parseType="Collection">
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements#AtomicRequirement"/>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+      </swrl:ClassAtom>
+    </swrl:body>
+    <swrl:head rdf:parseType="Collection">
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements/rules#HasAtLeastOneTrigger">
+          </swrl:classPredicate>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+      </swrl:ClassAtom>
+    </swrl:head>
+  </swrl:Imp>
+  <swrl:Imp>
+    <rdfs:label>RULE-9-1-8-SamplingAccuracy</rdfs:label>
+    <rdfs:comment xml:lang="zh">OWL 结论 hasAccuracy some SamplingAccuracy
+
+PPT 第 1 页原式
+if 物理量(a) ^ 采样需求(?b) ^ hasData(?b,?a) -&gt; 采样精度(?c) ^ hasAccuracy(?b, ?c)</rdfs:comment>
+    <swrl:body rdf:parseType="Collection">
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements#SamplingRequirement"/>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+      </swrl:ClassAtom>
+      <swrl:IndividualPropertyAtom>
+        <swrl:propertyPredicate rdf:resource="https://example.org/avionics/combined-requirements#hasData"/>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+        <swrl:argument2 rdf:resource="https://example.org/avionics/combined-requirements#d"/>
+      </swrl:IndividualPropertyAtom>
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements#PhysicalQuantity"/>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#d"/>
+      </swrl:ClassAtom>
+    </swrl:body>
+    <swrl:head rdf:parseType="Collection">
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements/rules#HasSamplingAccuracy">
+          </swrl:classPredicate>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+      </swrl:ClassAtom>
+    </swrl:head>
+  </swrl:Imp>
+  <swrl:Imp>
+    <rdfs:label>RULE-4-DataObjectAccuracy</rdfs:label>
+    <rdfs:comment xml:lang="zh">OWL 结论 hasAccuracy exactly 0 SamplingAccuracy
+
+PPT 第 1 页原式
+if 数据对象(a) ^ 采样需求(?b) ^ hasData(?b,?a) -&gt; 采样精度(?c) ^ = 0 hasAccuracy(?b, ?c)</rdfs:comment>
+    <swrl:body rdf:parseType="Collection">
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements#SamplingRequirement"/>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+      </swrl:ClassAtom>
+      <swrl:IndividualPropertyAtom>
+        <swrl:propertyPredicate rdf:resource="https://example.org/avionics/combined-requirements#hasData"/>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+        <swrl:argument2 rdf:resource="https://example.org/avionics/combined-requirements#d"/>
+      </swrl:IndividualPropertyAtom>
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements#DataObject"/>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#d"/>
+      </swrl:ClassAtom>
+    </swrl:body>
+    <swrl:head rdf:parseType="Collection">
+      <swrl:ClassAtom>
+        <swrl:classPredicate rdf:resource="https://example.org/avionics/combined-requirements/rules#HasZeroSamplingAccuracy">
+          </swrl:classPredicate>
+        <swrl:argument1 rdf:resource="https://example.org/avionics/combined-requirements#r"/>
+      </swrl:ClassAtom>
+    </swrl:head>
+  </swrl:Imp>
+  <!-- Vocabulary used by the operation templates and business rules. -->
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Sampling">
+    <rdfs:label xml:lang="zh">采样</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#SamplingRequirement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Computation">
+    <rdfs:label xml:lang="zh">计算</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#Calculation"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Tolerance">
+    <rdfs:label xml:lang="zh">允许误差</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#AllowedTolerance"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#ResultDeviation">
+    <rdfs:label xml:lang="zh">结果偏差</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#ResultDeviationRequirement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#IORelation">
+    <rdfs:label xml:lang="zh">输入输出关系</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#CalculationBasis"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Formula">
+    <rdfs:label xml:lang="zh">公式</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#IORelation"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#Algorithm">
+    <rdfs:label xml:lang="zh">算法</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#IORelation"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/avionics/combined-requirements#SoftwareLowLevelRequirement">
+    <rdfs:label xml:lang="zh">软件低层需求</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://example.org/avionics/combined-requirements#SoftwareRequirement"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasInputData">
+    <rdfs:label xml:lang="zh">计算输入</rdfs:label>
+    <rdfs:subPropertyOf rdf:resource="https://example.org/avionics/combined-requirements#input"/>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Computation"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Data"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasOutputData">
+    <rdfs:label xml:lang="zh">计算输出</rdfs:label>
+    <rdfs:subPropertyOf rdf:resource="https://example.org/avionics/combined-requirements#output"/>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Computation"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#Data"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://example.org/avionics/combined-requirements#hasResultDeviation">
+    <rdfs:label xml:lang="zh">结果偏差</rdfs:label>
+    <rdfs:subPropertyOf rdf:resource="https://example.org/avionics/combined-requirements#hasTolerance"/>
+    <rdfs:domain rdf:resource="https://example.org/avionics/combined-requirements#Computation"/>
+    <rdfs:range rdf:resource="https://example.org/avionics/combined-requirements#ResultDeviation"/>
+  </owl:ObjectProperty>
+</rdf:RDF>

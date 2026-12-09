@@ -1,0 +1,295 @@
+{
+  "namespace": "https://example.org/avionics/combined-requirements#",
+  "ruleSets": {
+    "AtomicRequirement": [],
+    "ControlOutput": [
+      {
+        "id": "C01",
+        "title": "明确控制信号",
+        "slots": [
+          "sends"
+        ],
+        "advice": "请补充控制输出发送的控制信号。",
+        "conditions": {
+          "不满足": "NOT EXISTS { $this :sends ?signal }",
+          "待判定": "1 = 0",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "C02",
+        "title": "核对接收设备",
+        "slots": [
+          "sendsTo"
+        ],
+        "advice": "请补充控制输出的接收设备。",
+        "conditions": {
+          "不满足": "1 = 0",
+          "待判定": "NOT EXISTS { $this :sendsTo ?device }",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "C03",
+        "title": "核对控制信号类型与允许误差",
+        "slots": [
+          "sends",
+          "hasTolerance"
+        ],
+        "advice": "请核对控制信号类型：物理量需写明允许误差，数据对象应去掉允许误差。",
+        "conditions": {
+          "不满足": "(EXISTS { $this :sends/a :PhysicalQuantity } && !(EXISTS { $this :hasTolerance ?tolerance })) || (EXISTS { $this :sends/a :DataObject } && EXISTS { $this :hasTolerance ?tolerance })",
+          "待判定": "!(EXISTS { $this :sends/a :PhysicalQuantity } || EXISTS { $this :sends/a :DataObject })",
+          "不适用": "EXISTS { $this :sends/a :DataObject } && !(EXISTS { $this :hasTolerance ?tolerance })"
+        }
+      },
+      {
+        "id": "C04",
+        "title": "明确触发条件或周期",
+        "slots": [
+          "hasTrigger"
+        ],
+        "advice": "请写明可判定的控制输出触发条件或周期。",
+        "conditions": {
+          "不满足": "NOT EXISTS { $this :hasTrigger ?trigger }",
+          "待判定": "1 = 0",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "C05",
+        "title": "核对周期控制输出的单位和 time error",
+        "slots": [
+          "hasPeriod",
+          "hasTimeError"
+        ],
+        "advice": "请补齐周期数值、单位和允许的时间误差。",
+        "conditions": {
+          "不满足": "EXISTS { $this :hasTrigger/:hasPeriod ?period } && NOT EXISTS { $this :hasTrigger ?t . ?t :hasPeriod/:hasUnit ?u ; :hasTimeError ?e }",
+          "待判定": "1 = 0",
+          "不适用": "!(EXISTS { $this :hasTrigger/:hasPeriod ?period })"
+        }
+      },
+      {
+        "id": "C06",
+        "title": "核对内部触发状态的变化方式",
+        "slots": [
+          "hasTrigger"
+        ],
+        "advice": "若控制输出条件涉及内部变量或状态，请核对关联需求中是否定义其变化方式。",
+        "conditions": {
+          "不满足": "1 = 0",
+          "待判定": "EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } } && NOT EXISTS { $this :stateEvidence ?e }",
+          "不适用": "NOT EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } }"
+        }
+      }
+    ],
+    "CommandStorage": [],
+    "Sampling": [
+      {
+        "id": "S01",
+        "title": "明确采样主语和对象",
+        "slots": [
+          "hasSubject",
+          "hasData"
+        ],
+        "advice": "请补充{missing}。",
+        "conditions": {
+          "不满足": "NOT EXISTS { $this :hasSubject ?subject ; :hasData ?data }",
+          "待判定": "1 = 0",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "S02",
+        "title": "明确触发条件或采样周期",
+        "slots": [
+          "hasTrigger",
+          "hasPeriod"
+        ],
+        "advice": "请写明可判定的采样触发条件或采样周期。",
+        "conditions": {
+          "不满足": "NOT EXISTS { $this :hasTrigger ?trigger }",
+          "待判定": "1 = 0",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "S03",
+        "title": "核对采样对象类型与采样精度",
+        "slots": [
+          "hasData",
+          "hasAccuracy"
+        ],
+        "advice": "请核对采样对象类型：物理量需写明采样精度和单位，数据对象应去掉采样精度描述。",
+        "conditions": {
+          "不满足": "(EXISTS { $this :hasData/a :PhysicalQuantity } && !(EXISTS { $this :hasAccuracy ?precision })) || (EXISTS { $this :hasData/a :DataObject } && EXISTS { $this :hasAccuracy ?precision })",
+          "待判定": "!(EXISTS { $this :hasData/a :PhysicalQuantity } || EXISTS { $this :hasData/a :DataObject })",
+          "不适用": "EXISTS { $this :hasData/a :DataObject } && !(EXISTS { $this :hasAccuracy ?precision })"
+        }
+      },
+      {
+        "id": "S04",
+        "title": "核对软件级采样对象类型",
+        "slots": [
+          "hasSubject",
+          "hasData"
+        ],
+        "advice": "请核对软件采样的是数据对象还是实际物理量，并确认需求所属层级。",
+        "conditions": {
+          "不满足": "1 = 0",
+          "待判定": "EXISTS { $this a :SoftwareRequirement } && !(EXISTS { $this :hasData/a :DataObject })",
+          "不适用": "NOT EXISTS { $this a :SoftwareRequirement }"
+        }
+      },
+      {
+        "id": "S05",
+        "title": "周期采样明确单位和时间误差",
+        "slots": [
+          "hasPeriod",
+          "hasTimeError"
+        ],
+        "advice": "请补齐周期数值、单位和允许的时间误差。",
+        "conditions": {
+          "不满足": "EXISTS { $this :hasTrigger/:hasPeriod ?period } && NOT EXISTS { $this :hasTrigger ?t . ?t :hasPeriod/:hasUnit ?u ; :hasTimeError ?e }",
+          "待判定": "1 = 0",
+          "不适用": "!(EXISTS { $this :hasTrigger/:hasPeriod ?period })"
+        }
+      },
+      {
+        "id": "S06",
+        "title": "核对关联需求中的采样后续处理",
+        "slots": [
+          "hasData"
+        ],
+        "advice": "请补充已核实的关联需求编号，并说明采样后的数据处理或系统状态位更新。",
+        "conditions": {
+          "不满足": "1 = 0",
+          "待判定": "NOT EXISTS { $this :followupEvidence ?e }",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "S07",
+        "title": "核对内部触发状态的变化方式",
+        "slots": [
+          "hasTrigger"
+        ],
+        "advice": "若采样条件涉及内部变量或状态，请核对关联需求中是否定义其变化方式。",
+        "conditions": {
+          "不满足": "1 = 0",
+          "待判定": "EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } } && NOT EXISTS { $this :stateEvidence ?e }",
+          "不适用": "NOT EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } }"
+        }
+      }
+    ],
+    "Computation": [
+      {
+        "id": "P01",
+        "title": "明确计算依据",
+        "slots": [
+          "hasBasis"
+        ],
+        "advice": "请补充计算依据，例如公式、算法或输入参数。",
+        "conditions": {
+          "不满足": "NOT EXISTS { $this :hasBasis ?basis }",
+          "待判定": "1 = 0",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "P02",
+        "title": "明确输入数据",
+        "slots": [
+          "hasInputData"
+        ],
+        "advice": "请补充计算所依据的输入数据。",
+        "conditions": {
+          "不满足": "NOT EXISTS { $this :hasInputData ?input }",
+          "待判定": "1 = 0",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "P03",
+        "title": "明确目标量",
+        "slots": [
+          "hasOutputData"
+        ],
+        "advice": "请补充计算得到的目标量。",
+        "conditions": {
+          "不满足": "NOT EXISTS { $this :hasOutputData ?output }",
+          "待判定": "1 = 0",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "P04",
+        "title": "核对结果类型与结果偏差",
+        "slots": [
+          "hasOutputData",
+          "hasResultDeviation"
+        ],
+        "advice": "请核对结果类型：物理量需写明结果偏差，数据对象应去掉结果偏差。",
+        "conditions": {
+          "不满足": "(EXISTS { $this :hasOutputData/a :PhysicalQuantity } && !(EXISTS { $this :hasResultDeviation ?deviation })) || (EXISTS { $this :hasOutputData/a :DataObject } && EXISTS { $this :hasResultDeviation ?deviation })",
+          "待判定": "!(EXISTS { $this :hasOutputData/a :PhysicalQuantity } || EXISTS { $this :hasOutputData/a :DataObject })",
+          "不适用": "EXISTS { $this :hasOutputData/a :DataObject } && !(EXISTS { $this :hasResultDeviation ?deviation })"
+        }
+      },
+      {
+        "id": "P05",
+        "title": "明确触发条件或周期",
+        "slots": [
+          "hasTrigger"
+        ],
+        "advice": "请写明可判定的计算触发条件或周期。",
+        "conditions": {
+          "不满足": "NOT EXISTS { $this :hasTrigger ?trigger }",
+          "待判定": "1 = 0",
+          "不适用": "1 = 0"
+        }
+      },
+      {
+        "id": "P06",
+        "title": "核对内部触发状态的变化方式",
+        "slots": [
+          "hasTrigger"
+        ],
+        "advice": "若计算条件涉及内部变量或状态，请核对关联需求中是否定义其变化方式。",
+        "conditions": {
+          "不满足": "1 = 0",
+          "待判定": "EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } } && NOT EXISTS { $this :stateEvidence ?e }",
+          "不适用": "NOT EXISTS { $this :hasTrigger ?t . ?t a :ResponsiveTrigger . FILTER NOT EXISTS { ?t a :ExternalTrigger } }"
+        }
+      },
+      {
+        "id": "P07",
+        "title": "低层需求应给出具体公式",
+        "slots": [
+          "hasBasis"
+        ],
+        "advice": "硬件或软件低层需求的计算依据应为具体公式，不应只给算法。",
+        "conditions": {
+          "不满足": "(EXISTS { $this a :HardwareRequirement } || EXISTS { $this a :SoftwareLowLevelRequirement }) && EXISTS { $this :hasBasis/a :Algorithm }",
+          "待判定": "(EXISTS { $this a :HardwareRequirement } || EXISTS { $this a :SoftwareLowLevelRequirement }) && NOT EXISTS { $this :hasBasis/a :Formula } && NOT EXISTS { $this :hasBasis/a :Algorithm }",
+          "不适用": "NOT EXISTS { $this a :HardwareRequirement } && NOT EXISTS { $this a :SoftwareLowLevelRequirement }"
+        }
+      },
+      {
+        "id": "P08",
+        "title": "核对周期计算的单位和 time error",
+        "slots": [
+          "hasPeriod",
+          "hasTimeError"
+        ],
+        "advice": "请补齐周期数值、单位和允许的时间误差。",
+        "conditions": {
+          "不满足": "EXISTS { $this :hasTrigger/:hasPeriod ?period } && NOT EXISTS { $this :hasTrigger ?t . ?t :hasPeriod/:hasUnit ?u ; :hasTimeError ?e }",
+          "待判定": "1 = 0",
+          "不适用": "!(EXISTS { $this :hasTrigger/:hasPeriod ?period })"
+        }
+      }
+    ]
+  }
+}

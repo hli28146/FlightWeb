@@ -1,0 +1,142 @@
+# 航电发送需求审查工作台
+
+输入一条航电发送需求，页面会给出每个模板字段在原句中的位置、所匹配的发送场景、业务规则判定、补充建议，以及 HermiT 对本体实例的推理结论。默认模型是本机 Ollama 中的 `deepseek-r1:1.5b`。可以在同一界面比较补写端口前后的结果。
+
+## 本机启动
+
+当前工作站已具备 Python 3.12、Java 和本地模型。双击 **启动工作台.cmd** 即可打开 [本地工作台](http://127.0.0.1:8765/)。启动器会复用正在运行的服务。新解压目录首次启动时会建立自己的虚拟环境，并从 Python 软件源安装依赖。
+
+在另一台机器上部署时，先安装 Python 3.11 或 3.12、可在命令行执行的 Java（本机验证版本为 20），并准备一个可访问的模型。使用默认本地配置时，安装 Ollama 后运行 `ollama pull deepseek-r1:1.5b`。Python 依赖和模型首次准备好后，本地模式可离线运行。若已有兼容 OpenAI 的模型服务，可直接修改配置并启动。
+
+Windows 下也可手动运行以下命令。Web 服务使用 Flask 和 Waitress，通过本机回环地址提供访问。
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -X utf8 app.py
+```
+
+在 Linux 上，可执行 `python3 -m venv .venv`、`.venv/bin/python -m pip install -r requirements.txt` 和 `.venv/bin/python app.py`。本次端到端验证环境为 Windows。手动运行时，请先启动所选模型服务。
+
+手动启动的 Web 服务可在其终端按 Ctrl+C 停止。本机后台运行的服务也可在本项目目录执行 `py -3 launch.py --stop`。调整配置、OWL、模板或规则时，先停止服务，保存修改后再双击启动器。修改端口前先按原配置停止旧服务。
+
+## 首次使用：观察一次可复现的违规
+
+1. 在“载入示例”选择 **发送端口缺失**。表单会同时选中“同一总线多个设备”和“单次发送”。
+2. 检查原句，点击 **分析需求**。
+
+   > 设备级，记录模块应每隔200ms（±5ms）按CAN协议上报温度报文至监控设备的接收端口RX2，格式为16位无符号整数。
+
+3. 在“字段抽取”中可以看到发送方“记录模块”、协议“CAN”、接收方“监控设备”和接收端口“RX2”。发送端口为空。点击“RX2”会在原句中标出它的位置。展开同一行的“本体实例”可查看端口个体的 IRI；发送内容一行还可看到 DataObject 或 PhysicalQuantity 等实际类型。
+4. 在“业务规则”中，**Q01** 报告发送端口缺失，**P01** 提示写明记录模块本次使用的端口并核对归属。在“本体推理”中，HermiT 推得 **MissingWrittenSenderPort**。OWL 本体在此例中仍然一致。
+5. 在“按CAN协议”前插入 **从发送端口TX2**，保留原上下文并重新提交。Q01、P01 均应满足；两端端口齐全时 SWRL 可推出 **NamedBothEndpoints**。TX2 是演示标识，实际修改时使用项目中的真实端口。
+
+另两个内置示例可直接验证接收端规则。“接收端口缺失”只触发 P02，推得 MissingWrittenReceiverPort；“完整发送”没有违规或待判定项。对于自己的需求，可展开“补充工程上下文”指定已知事实。未知拓扑应保留“尚未确认”。
+
+## 数据及执行顺序
+
+| 阶段 | 实现 | 产生的证据 |
+|---|---|---|
+| 读取配置与知识库 | `settings.py`、`domain.py` | 读取外部 JSON 模板、JSON 规则和 RDF/XML 本体，检查模板槽位和映射用到的类、属性已声明 |
+| 模型抽取 | `llm.py` | 根据模板现有字段动态构造请求、字段定义及 JSON Schema。模型返回逐字摘录的候选值。空字符串表示未抽到 |
+| 原文定位 | `domain.py` 的 `evidence` | 按字段定义、模板中可编辑的短语模式和上下文定位原文；排除未出现的候选、占位符及相同文本位置的角色冲突 |
+| 实例构造 | `domain.py` 的 `make_instance` | 为本次需求建立独立 IRI、发送方与端口等实例、数量与单位、原文提及和槽位关系。支持 T01 条件、T02 周期、T03 使能期间周期、T04 每次启动连续多次；T04 可与启动方式组合 |
+| 业务校验 | `knowledge/business_rules.json` 和 RDFLib | 对本次显式实例执行配置的 SPARQL 条件，逐条给出满足、不满足、不适用或待判定，并显示对应建议 |
+| OWL / SWRL 推理 | `inference.py` | 为每条需求创建独立 Owlready2 World，加载 `ontology.owl` 并加入本次实例，用 Java HermiT 分类并读取推得的类型 |
+| 展示与导出 | `app.py`、`web/` | 展示原文、模型原始 JSON、定位来源、待补充字段、业务规则、本体结论、Turtle 实例断言，可下载 OWL |
+
+模型必须成功返回结构化 JSON，本地短语规则用于定位和消歧。模型断线、超时或输出格式错误时，服务返回抽取错误。界面区分“模型抽取”“模型与原文定位”“原文定位”。原文定位自动接受的值仍需业务人员核对，尤其是生僻设备名、否定、复合义务和计时起止事件。系统对识别出的范围歧义返回“待复核”。部署的小模型适合验证流程，工程文本的抽取准确率需要用已标注的本项目语料另行测量。
+
+每次运行只把当前需求的事实写入新 World，不更改磁盘上的基础本体。最近 16 份导出在当前服务进程内暂存。导出文件包含基础本体、SWRL 和本次**断言**；在 Protégé 对该文件启动推理可复现推得的类型。
+
+## 切换为 OpenAI 风格接口
+
+编辑 **config.json** 的 `llm` 对象。默认 `provider=ollama` 调用本机 `/api/chat`。换为 `openai_compatible` 后调用所配基地址下的 `/chat/completions`。本地 OpenAI 兼容服务的基地址通常形如 `http://127.0.0.1:8000/v1`。使用托管服务时可以配置如下。
+
+```json
+{
+  "provider": "openai_compatible",
+  "base_url": "https://api.openai.com/v1",
+  "model": "填写账户可用且支持所选输出格式的模型标识",
+  "api_key_env": "OPENAI_API_KEY",
+  "api_key": "",
+  "response_format": "json_schema",
+  "timeout_seconds": 180
+}
+```
+
+将密钥放在启动服务的环境变量 `OPENAI_API_KEY` 中。代码也接受 `api_key` 配置项。服务进程读取密钥，浏览器只访问本机 Flask。模型名称与基地址可分别用环境变量 `LLM_MODEL` 和 `LLM_BASE_URL` 覆盖。对于仅支持 JSON 对象的兼容服务，把 `response_format` 设为 `json_object`，其返回值仍需满足模板定义的全部键且每项为字符串。
+
+Codex 客户端会话和本项目的模型调用分别认证。使用 OpenAI 托管模型时，需要自己的 API 凭据、模型访问权限和可用额度；请求将包含需求原文及模板说明。默认 Ollama 路径在本机完成抽取。[Chat Completions 文档](https://platform.openai.com/docs/api-reference/chat/create) · [Ollama 结构化输出](https://docs.ollama.com/capabilities/structured-outputs)
+
+## 在 Protégé 编辑 OWL 和 SWRL
+
+1. 在 Protégé Desktop 使用 **File → Open** 打开 `knowledge/ontology.owl`。它沿用项目原有发送本体的命名空间 `https://example.org/avsend#`。在 **Classes** 可查看 SendRequirement、Party、Port、Protocol、DataObject、PhysicalQuantity 等，在 **Individuals** 可查看 T_Send、T01 至 T04 及命名槽位。
+2. 在 **Object properties** 查看 sender、senderPort、receiver、receiverPort、protocol、payload、portOf 等。一个需求的 sender 指向具体发送方，senderPort 指向本次选用的端口，端口的 portOf 指向所属主体。端口复用及所有权按本条需求及工程上下文核对。
+3. 在 **Data properties** 查看 parseComplete、observedSender、observedSenderPort、observedReceiver 和 observedReceiverPort。它们是针对本轮文本抽取写入的布尔事实。parseComplete 记录这次映射是否完成并通过已有的上下文冲突检查；它不代表 NLP 经过人工确认。observedSenderPort=false 表示本轮未定位到发送端口，因此可以在开放世界的 OWL 中用一个肯定的布尔断言触发 SWRL。
+4. 在 **Window → Tabs → SWRLTab** 查看 SWRL01、SWRL02、SWRL03。若未显示此页，可安装与该版本 Protégé 对应的 SWRLTab。以下为发送端规则的书写形式。
+
+```text
+SendRequirement(?r) ^ parseComplete(?r, true) ^
+observedSender(?r, true) ^ observedSenderPort(?r, false)
+-> MissingWrittenSenderPort(?r)
+```
+
+接收端规则将上述两个观察属性换为 observedReceiver 和 observedReceiverPort，结论换为 MissingWrittenReceiverPort。当四个观察属性都为 true 时，第三条规则推出 NamedBothEndpoints。已有的 OWL 存在量词公理描述概念必有的关系；“需求原文是否写出端口”由显式观察事实和业务规则检查。
+
+5. 打开网页导出的带实例 OWL，选择 **Reasoner → HermiT → Start reasoner**，在推断类层次或对应类的实例列表检查该次运行 IRI。增加规则时，先声明结论类、属性和命名槽位，然后使用针对已命名个体的类原子、对象属性或数据属性原子编写规则，保存 RDF/XML 并重启 Web 服务。当前应用验证的是上述命名个体分类规则。新增内建函数或更复杂规则需另行验证所用 HermiT 版本的支持。
+
+[Owlready2 推理文档](https://owlready2.readthedocs.io/en/latest/reasoning.html) · [Owlready2 SWRL 文档](https://owlready2.readthedocs.io/en/latest/rule.html)
+
+## 维护模板和自定义业务规则
+
+**knowledge/templates.json** 的 `surface` 给出总体表达式，`[]` 表示必须明确，`{}` 表示默认可省略。条件规则命中时，可选槽位转为条件必填。例如多设备总线要求接收方，一旦明确接收方，即要求接收端口。三个关键配置项如下。
+
+- `slots` 定义字段 id、中文名、类型、含义、出现条件，可附带定位模式 `patterns`（命名捕获组 `v`）、值校验 `validate` 和排除条件 `reject`。页面字段表、模型输出键与证据提及均从此处读取。
+- `derivations` 定义如何从已定位词组和上下文识别内容类型、数量、单位及条件。`rdfPlan` 给出条件及三元组。`#` 指本次实例，`:` 指已有本体词汇，`@` 取已导出的值，`=` 表示常量文字。运行时只新增个体及其断言。
+- 修改或增加槽位时，先在 Protégé 声明对应的 `slot_<id>` 个体及用到的类、属性，然后补写字段定义、必要的派生和实例映射。例如要新增一个工程参数，需要定义它的提取范围，同时指定它属于哪一个发送实例。完成后重启，使用新增字段的正反例回归验证。
+
+**knowledge/business_rules.json** 含 15 条可执行规则，Q01–Q10 对应发送描述要点，另含 T11、L01 和 P01–P03。每条包括规则编号、标题、相关字段列表、修订提示，以及按“不满足 → 待判定 → 不适用”顺序计算的 SPARQL 布尔条件，均未命中则为“满足”。运行时把这些条件编译为当前需求 IRI 上的 ASK 查询。条件用 `$this` 指当前需求，用 `:` 命名空间指发送本体。新增规则时应为三个状态均给出条件，无对应分支可填 `false`。以下是一条可独立添加的规则格式示例（已加载的 Q01 已涵盖协议必填）。
+
+```json
+{
+  "id": "EX_PROTOCOL",
+  "title": "本条明确通信协议",
+  "slots": ["protocol"],
+  "advice": "请写出本次发送采用的协议名称。",
+  "conditions": {
+    "不满足": "EXISTS { $this :parseComplete true } && NOT EXISTS { $this :protocol ?p }",
+    "待判定": "NOT EXISTS { $this :parseComplete true }",
+    "不适用": "false"
+  }
+}
+```
+
+取值范围及跨字段检查使用相同机制。例如 Q07 检查周期值大于零、容差非负且单位为时间单位；P01/P02 检查端口存在并指向相应主体；Q02 检查软件级发送内容是否被识别为物理量。原始专项包中使用的 SPARQL 判定条件已存入业务 JSON。当前请求的业务判定由 RDFLib 执行，OWL/SWRL 分类由 HermiT 执行。两者共用一组实例事实，各自的结论在不同页签中展示。
+
+## 工程上下文与待判定结果
+
+只知道文本时，有些问题仍缺少工程证据，例如总线上还有几个设备、被引用文档是否定义了该报文的格式。页面允许将已核实的信息和原文分开输入。下表对应“关联证据”里的可选 JSON 项。上下文不会成为原句中的高亮文字。
+
+| 字段 | 用法 |
+|---|---|
+| portOwners | 键形如 `senderPort:TX1` 或 `receiverPort:RX1`，值为工程目录中的主体名。显式传 null 表示归属待核实。无目录覆盖时依据原句中“某方从某端口”等表达建立所述归属 |
+| formatFor、formatSource、formatDefinition | 分别填本条发送内容的原文名称、关联来源和已核对的格式定义 |
+| stateKind、stateFor、stateSource、stateDefinition | stateKind 取 internal 或 external；核对内部状态定义时给出相同条件原文、其他需求编号及定义 |
+| responseFor、responseSource、responseDefinition | 分别填条件原文、关联来源、明确的响应上限。例如“当自检结束时”、REQ-18、“自条件满足至发送完成不超过20ms” |
+
+对允许引用其他资料的规则，只有在已核查允许使用的资料后才选“本条允许引用的相关资料已审查完毕”。“待判定”会说明尚缺何种证据。总线设备数或端口所属设备的真实性需由工程目录或审查人员确认。
+
+## 接口与测试
+
+- `GET /api/meta` 返回服务、模型状态、模板、字段、规则目录和示例。
+- `POST /api/analyze` 接收 `{"text":"一条需求","context":{}}`。成功响应包括 `fields`、`raw`、`rules`、`owl`、`overall` 等。实例构造完成时还包含 `iri`、`templates`、`turtle`、`exportUrl`。
+- HTTP 400 表示输入错误；HTTP 502 的 `EXTRACTION_FAILED` 表示模型抽取失败；业务违规通过 HTTP 200 逐条返回；`owl.status` 表示 consistent、inconsistent 或 error。Java 出错时页面保留业务判定并标记“检查未完成”。服务一次受理一个分析，忙时返回 429。
+- `GET /api/ontology` 下载基础本体。分析完成后的 `exportUrl` 下载可用 Protégé 打开的结果。URL 仅在当前服务保留该次分析期间有效。
+
+在项目目录执行回归测试。测试覆盖发送与接收端口、原文定位、多设备总线、端口归属、周期量纲、软件层物理量、连续发送、关联响应证据、抽取错误、真实 HermiT 推理和 OWL 导出。回归测试隔离了模型生成的波动。用上述网页示例可另外运行包含真实模型调用的端到端检查。
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
+```
+

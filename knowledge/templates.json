@@ -1,0 +1,1899 @@
+{
+  "id": "T_Send",
+  "version": "2026-12-08",
+  "language": "zh-CN",
+  "notation": {
+    "[]": "本条必须明确填写",
+    "{}": "本条默认可明确也可省略；若条件规则命中，按该规则指定的范围补齐。括号只用于模板标记，不写入需求原句。"
+  },
+  "surface": "[所属层级][触发方式][发送方][发送端口][协议][【发送】][发送内容]{内容格式}{允许误差}{接收方}{接收端口}{响应时间}",
+  "slots": [
+    {
+      "id": "level",
+      "label": "所属层级",
+      "valueType": "Level",
+      "presence": "required",
+      "definition": "设备、软件或硬件。",
+      "patterns": [
+        "(?P<v>软件级|设备级|硬件级|软件层|设备层|硬件层)"
+      ],
+      "validate": "^(软件|设备|硬件)(级|层)?$",
+      "reject": "",
+      "contextPattern": ""
+    },
+    {
+      "id": "activation",
+      "label": "触发方式",
+      "valueType": "Activation",
+      "presence": "required",
+      "definition": "明确事件或可判定条件，或明确周期；每组发送的启动依据也须给出。",
+      "patterns": [
+        "(?P<v>当[^，。]{1,30}?(?:满足时|发生时|时))",
+        "(?P<v>每隔|为周期|周期性|收到[^，。]{1,16}后)"
+      ],
+      "validate": "每|周期|当|启动|满足|之后|时|后|收到|发生|触发",
+      "reject": "",
+      "contextPattern": ""
+    },
+    {
+      "id": "sender",
+      "label": "发送方",
+      "valueType": "Party",
+      "presence": "required",
+      "definition": "可辨认的发送主体名称、IP 地址或 MAC 地址。仅有层级名称不足以识别具体发送方。",
+      "patterns": [
+        "(?:发送方为|发送方是)\\s*(?P<v>[^，,。；;：:]{1,20}?)(?=从|经|按|通过|采用|[，,。；;]|$)",
+        "(?:^|[，,；;])(?:发送方为)?(?P<v>[^，,。；;：:]{1,22}?)(?:应当|必须|须|应(?!用|答|急|对)|每隔|每逢|每当)"
+      ],
+      "validate": "",
+      "reject": "^(软件|设备|硬件)(级|层)?$|端口|协议|^当|期间|状态下|收到|[，。]",
+      "contextPattern": ""
+    },
+    {
+      "id": "senderPort",
+      "label": "发送端口",
+      "valueType": "Port",
+      "presence": "required",
+      "definition": "本次发送使用的端口标识，归属于本次发送方。可为逻辑端口或已标识的设备、硬件端口。",
+      "patterns": [
+        "(?:从|经|通过)(?:其)?(?:发送|输出|源)?端口\\s*(?P<v>[A-Za-z0-9_\\-./]+)",
+        "(?:从|经|通过)\\s*(?P<v>[A-Za-z0-9_\\-./]+)\\s*(?:发送|输出)?端口"
+      ],
+      "validate": "",
+      "reject": "协议|^端口$|接收端口|^(发送方|接收方|软件级|设备级|硬件级)$|[，。]",
+      "contextPattern": "发送端口|源端口|输出端口|发端口|经.{0,12}端口|从.{0,12}端口|通过.{0,12}端口|\\bTX[\\w.-]*"
+    },
+    {
+      "id": "protocol",
+      "label": "协议",
+      "valueType": "Protocol",
+      "presence": "required",
+      "definition": "本次发送遵循的通信协议名称或可解析的标识，例如 SPI。由签名、端口名或引脚名不能自动补出协议。",
+      "patterns": [
+        "(?:按(?:照)?|采用|使用|遵循|依据)\\s*(?P<v>[A-Za-z][A-Za-z0-9 ./_-]*?)\\s*协议"
+      ],
+      "validate": "",
+      "reject": "端口|^协议$",
+      "contextPattern": "协议|遵循|按照|采用|使用|基于|经由|ARINC|CAN|AFDX|SPI|以太网"
+    },
+    {
+      "id": "operator",
+      "label": "发送动词",
+      "valueType": "Lexeme",
+      "presence": "required",
+      "definition": "发送、传输、上报、输出、转发、打印。",
+      "surfaceToken": "【发送】",
+      "patterns": [
+        "(?P<v>发送(?!端口|方|完成|开始)|传输(?!协议)|上报|输出(?!端口|模块)|转发|打印)"
+      ],
+      "validate": "^(发送|传输|上报|输出|转发|打印)$",
+      "reject": "",
+      "contextPattern": ""
+    },
+    {
+      "id": "payload",
+      "label": "发送内容",
+      "valueType": "Payload",
+      "presence": "required",
+      "definition": "软件级为数据对象。设备或硬件级可为数据对象或物理量。",
+      "patterns": [
+        "(?:发送(?!端口|方|完成|开始)|上报|输出(?!端口|模块)|传输|转发|打印)\\s*(?P<v>[^，,。；;至向]{1,38}?(?:数据|报文|消息|信息|采样值|记录|指令|信号|电平|数据包))(?=\\s*(?:至|到|给|，|。|；|$))"
+      ],
+      "validate": "",
+      "reject": "端口|协议|[，。]|^设备级$",
+      "contextPattern": ""
+    },
+    {
+      "id": "format",
+      "label": "内容格式",
+      "valueType": "FormatDefinition",
+      "presence": "optional",
+      "definition": "本条可省写；可通过关联需求或协议规范条款解析针对本内容的格式或物理特征。",
+      "patterns": [
+        "(?:格式为|编码为)\\s*(?P<v>[^，。；]{1,30})",
+        "格式符合\\s*(?P<v>《[^》]+》|[A-Za-z0-9_-]+)"
+      ],
+      "validate": "",
+      "reject": "",
+      "contextPattern": "格式|编码|字节|位宽|无符号|浮点|进制|精度"
+    },
+    {
+      "id": "physicalTolerance",
+      "label": "允许误差",
+      "valueType": "QuantityTolerance",
+      "presence": "conditional",
+      "definition": "物理量时明确所约束属性、误差数值及单位。",
+      "patterns": [
+        "(?:Hz|V|℃)\\s*[（(，,]?\\s*(?P<v>±\\s*[\\d.]+\\s*(?:ppm|%|Hz|V|℃))"
+      ],
+      "validate": "ppm|%|Hz|V|℃",
+      "reject": "",
+      "contextPattern": "电平|电压|频率|时钟|物理|温度为"
+    },
+    {
+      "id": "receiver",
+      "label": "接收方",
+      "valueType": "Party",
+      "presence": "conditional",
+      "definition": "同一总线有多个设备时必须明确，其他情形可明确或省略。采用具体名称、IP 地址或 MAC 地址。",
+      "patterns": [
+        "(?:向|发往|接收方为|至)(?P<v>[^，,。；;的]{1,30}?)(?=的(?:接收)?端口|(?:发送|传输|上报|输出|转发|打印)|[，,。；;]|$)"
+      ],
+      "validate": "",
+      "reject": "端口|协议|完成|不超过|该事件|本次",
+      "contextPattern": "向|至|给|接收|发往|送达|发到|目标|目的地"
+    },
+    {
+      "id": "receiverPort",
+      "label": "接收端口",
+      "valueType": "Port",
+      "presence": "conditional",
+      "definition": "只要明确接收方，须明确该接收方的接收端口；孤立端口不能充当接收方。",
+      "patterns": [
+        "(?:的接收端口|接收端口|目的端口)\\s*(?P<v>[A-Za-z0-9_\\-./]+)",
+        "(?:的|至)(?P<v>RX[A-Za-z0-9._-]+)(?:端口)?"
+      ],
+      "validate": "",
+      "reject": "协议|^端口$|发送端口|^(发送方|接收方|软件级|设备级|硬件级)$|[，。]",
+      "contextPattern": "接收端口|接收方端口|目的端口|目标端口|输入端口|的端口|收端口|端口.{0,8}接收|\\bRX[\\w.-]*|RX[0-9]"
+    },
+    {
+      "id": "response",
+      "label": "响应时间",
+      "valueType": "ResponseDefinition",
+      "presence": "conditional",
+      "definition": "条件启动时须能在本条或关联需求中核对从条件满足到发送完成的上限。",
+      "patterns": [
+        "(?P<v>自[^，。]{1,30}至[^，。]{1,20}不超过\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s))"
+      ],
+      "validate": "[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s)",
+      "reject": "",
+      "contextPattern": "完成|响应|截止|期限"
+    },
+    {
+      "id": "guard",
+      "label": "使能状态",
+      "valueType": "Guard",
+      "presence": "conditional",
+      "definition": "使能期间周期发送时明确。",
+      "patterns": [
+        "(?P<v>[^，。]{1,14}(?:状态下|状态期间|使能期间))"
+      ],
+      "validate": "状态|使能|期间",
+      "reject": "",
+      "contextPattern": "期间|状态下|状态时|使能|模式下"
+    },
+    {
+      "id": "period",
+      "label": "周期",
+      "valueType": "TimeQuantity",
+      "presence": "conditional",
+      "definition": "周期发送时明确正数值与时间单位。",
+      "patterns": [
+        "(?:以|每隔|每)\\s*(?P<v>[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s))"
+      ],
+      "validate": "[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s)",
+      "reject": "",
+      "contextPattern": "每|周期|定时"
+    },
+    {
+      "id": "periodTolerance",
+      "label": "周期误差",
+      "valueType": "TimeQuantity",
+      "presence": "conditional",
+      "definition": "周期发送时明确允许误差的数值及时间单位。",
+      "patterns": [
+        "(?:以|每隔|每)\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s)\\s*[（(，,]?\\s*(?P<v>(?:±|允许误差\\s*±?)\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s))"
+      ],
+      "validate": "[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s)",
+      "reject": "",
+      "contextPattern": "(?:周期|每隔|每.{0,2}[0-9]).{0,30}(?:±|误差|容差|偏差|抖动)|周期.{0,8}(?:误差|容差|偏差|抖动)"
+    },
+    {
+      "id": "repeatCount",
+      "label": "次数",
+      "valueType": "Integer",
+      "presence": "conditional",
+      "definition": "连续多次发送的组内次数，整数且至少为2。",
+      "patterns": [
+        "(?:连续发送|连发|连续上报)\\s*(?P<v>[0-9]+)\\s*次"
+      ],
+      "validate": "^\\d+次?$",
+      "reject": "",
+      "contextPattern": "次|连发"
+    },
+    {
+      "id": "intervalEvent",
+      "label": "间隔观测事件",
+      "valueType": "EventKind",
+      "presence": "conditional",
+      "definition": "同组相邻两次用同一种观测事件计时。",
+      "patterns": [
+        "相邻两次(?P<v>[^，。]{1,15}?)之间的间隔"
+      ],
+      "validate": "开始|完成|结束|帧|事件",
+      "reject": "",
+      "contextPattern": "相邻|间隔"
+    },
+    {
+      "id": "repeatInterval",
+      "label": "组内间隔",
+      "valueType": "TimeQuantity",
+      "presence": "conditional",
+      "definition": "正数值及时间单位。",
+      "patterns": [
+        "(?:之间的间隔|组内间隔|每次间隔)(?:为)?\\s*(?P<v>[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s))"
+      ],
+      "validate": "[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s)",
+      "reject": "",
+      "contextPattern": "组内|连续|连发|相邻"
+    },
+    {
+      "id": "repeatTolerance",
+      "label": "间隔误差",
+      "valueType": "TimeQuantity",
+      "presence": "conditional",
+      "definition": "非负误差数值及时间单位。",
+      "patterns": [
+        "(?:之间的间隔|组内间隔|每次间隔)(?:为)?\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s)\\s*[（(，,]?\\s*(?P<v>(?:±|允许误差\\s*±?)\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s))"
+      ],
+      "validate": "[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s)",
+      "reject": "",
+      "contextPattern": "组内|连续|连发|相邻"
+    }
+  ],
+  "levelValues": [
+    "设备",
+    "软件",
+    "硬件"
+  ],
+  "verbs": [
+    "发送",
+    "传输",
+    "上报",
+    "输出",
+    "转发",
+    "打印"
+  ],
+  "triggerVariants": [
+    {
+      "id": "T01",
+      "surface": "当[事件或可判定条件]满足时",
+      "requires": [
+        "response"
+      ],
+      "responseEvidence": [
+        "本条",
+        "关联需求"
+      ]
+    },
+    {
+      "id": "T02",
+      "surface": "每隔[周期]（允许误差[周期误差]）",
+      "requires": [
+        "period",
+        "periodTolerance"
+      ]
+    },
+    {
+      "id": "T03",
+      "surface": "在[使能状态]期间，每隔[周期]（允许误差[周期误差]）",
+      "requires": [
+        "guard",
+        "period",
+        "periodTolerance"
+      ]
+    },
+    {
+      "id": "T04",
+      "surface": "[组启动依据]，每次启动连续发送[次数]次，相邻两次[间隔观测事件]之间的间隔[组内间隔]（允许误差[间隔误差]）",
+      "startVariant": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "requires": [
+        "repeatCount",
+        "intervalEvent",
+        "repeatInterval",
+        "repeatTolerance"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "Q01",
+      "alwaysRequire": [
+        "sender",
+        "senderPort",
+        "protocol",
+        "payload"
+      ]
+    },
+    {
+      "id": "L01",
+      "alwaysRequire": [
+        "level"
+      ]
+    },
+    {
+      "id": "P01",
+      "when": {
+        "present": "sender"
+      },
+      "require": [
+        "senderPort"
+      ],
+      "portOwner": {
+        "port": "senderPort",
+        "party": "sender"
+      }
+    },
+    {
+      "id": "Q10",
+      "when": {
+        "context": "busTopology",
+        "equals": "multi"
+      },
+      "require": [
+        "receiver"
+      ],
+      "unknownContext": "待判定；不可由协议名称推定设备数量。"
+    },
+    {
+      "id": "P02",
+      "when": {
+        "present": "receiver"
+      },
+      "require": [
+        "receiverPort"
+      ],
+      "portOwner": {
+        "port": "receiverPort",
+        "party": "receiver"
+      }
+    },
+    {
+      "id": "P03",
+      "when": {
+        "present": "receiverPort"
+      },
+      "require": [
+        "receiver"
+      ]
+    },
+    {
+      "id": "Q02",
+      "when": {
+        "slot": "level",
+        "equals": "软件"
+      },
+      "allowedPayloadTypes": [
+        "DataObject"
+      ]
+    },
+    {
+      "id": "Q03",
+      "when": {
+        "slot": "payload",
+        "type": "PhysicalQuantity"
+      },
+      "require": [
+        "physicalTolerance"
+      ]
+    },
+    {
+      "id": "Q06",
+      "when": {
+        "triggerUses": "internalState"
+      },
+      "requireEvidence": "其他需求定义同一状态的变化方式"
+    },
+    {
+      "id": "Q09",
+      "alwaysRequireEvidence": "本条或可解析的关联资料明确本内容的格式或物理特征"
+    }
+  ],
+  "extraction": {
+    "unit": "一条发送义务",
+    "preserve": "模型以空字符串表示未找到字段，API 的 evidence 为 null 表示无已定位原文。保存每个已定位值和字符起止位置。",
+    "portBinding": "每个端口按主体和端口标识配对。同名端口可属于不同主体。",
+    "outputFields": [
+      "matchedVariants",
+      "slots",
+      "evidence",
+      "violations",
+      "undetermined"
+    ]
+  },
+  "examples": [
+    {
+      "text": "软件级，导航应用应每隔500ms（±5ms）从发送端口TX1按SPI协议发送航迹点数据至显示设备，格式为16位无符号整数。",
+      "context": {
+        "topology": "single",
+        "multiplicity": "Single"
+      },
+      "expectedViolation": "P02",
+      "name": "接收端口缺失"
+    },
+    {
+      "text": "软件级，导航应用应每隔500ms（±5ms）从发送端口TX1按SPI协议发送航迹点数据至显示设备的接收端口RX1，格式为16位无符号整数。",
+      "context": {
+        "topology": "multi",
+        "multiplicity": "Single"
+      },
+      "slots": {
+        "level": "软件",
+        "sender": "导航应用",
+        "senderPort": "TX1",
+        "protocol": "SPI",
+        "receiver": "显示设备",
+        "receiverPort": "RX1"
+      },
+      "name": "完整发送"
+    },
+    {
+      "name": "发送端口缺失",
+      "text": "设备级，记录模块应每隔200ms（±5ms）按CAN协议上报温度报文至监控设备的接收端口RX2，格式为16位无符号整数。",
+      "context": {
+        "topology": "multi",
+        "multiplicity": "Single"
+      }
+    }
+  ],
+  "receiverVariants": [
+    {
+      "when": "同一总线上存在多个设备",
+      "surface": "[接收方][接收端口]"
+    },
+    {
+      "when": "非多设备总线且选择写明接收方",
+      "surface": "[接收方][接收端口]"
+    },
+    {
+      "when": "已确认可省略接收方且选择省略",
+      "surface": ""
+    },
+    {
+      "when": "拓扑未知且未写接收方",
+      "status": "待判定"
+    }
+  ],
+  "excludedValues": [
+    "",
+    "未知",
+    "不明确",
+    "待定",
+    "未提及",
+    "无",
+    "没有",
+    "未说明",
+    "null",
+    "None",
+    "N/A",
+    "无信息",
+    "未明确",
+    "尚未明确",
+    "未指定",
+    "未提供",
+    "未给出",
+    "略",
+    "无要求",
+    "发送方",
+    "接收方",
+    "端口",
+    "协议",
+    "待补充",
+    "待确认",
+    "待分配",
+    "未命名",
+    "某端口"
+  ],
+  "payloadClasses": [
+    [
+      "采样值|报文|数据|消息|记录|数据包|字节|帧|信息|指令|编码",
+      "DataObject"
+    ],
+    [
+      "电平|时钟信号|物理量|电压|电流|脉冲|频率信号",
+      "PhysicalQuantity"
+    ]
+  ],
+  "rdfPlan": [
+    {
+      "when": true,
+      "triples": [
+        [
+          "#requirement",
+          "a",
+          ":SendRequirement"
+        ],
+        [
+          "#requirement",
+          "identifier",
+          "@key"
+        ],
+        [
+          "#requirement",
+          "text",
+          "@text"
+        ],
+        [
+          "#requirement",
+          "parseComplete",
+          "@completeParse"
+        ],
+        [
+          "#requirement",
+          "evidenceComplete",
+          "@ctx.complete"
+        ],
+        [
+          "#requirement",
+          "candidate",
+          ":T_Send"
+        ]
+      ]
+    },
+    {
+      "when": "sender",
+      "triples": [
+        [
+          "#sender",
+          "a",
+          ":Party"
+        ],
+        [
+          "#requirement",
+          "sender",
+          "#sender"
+        ],
+        [
+          "#sender",
+          "label",
+          "@sender"
+        ]
+      ]
+    },
+    {
+      "when": "receiver",
+      "triples": [
+        [
+          "#receiver",
+          "a",
+          ":Party"
+        ],
+        [
+          "#requirement",
+          "receiver",
+          "#receiver"
+        ],
+        [
+          "#receiver",
+          "label",
+          "@receiver"
+        ]
+      ]
+    },
+    {
+      "when": "senderPort",
+      "triples": [
+        [
+          "#senderPort",
+          "a",
+          ":Port"
+        ],
+        [
+          "#requirement",
+          "senderPort",
+          "#senderPort"
+        ],
+        [
+          "#senderPort",
+          "label",
+          "@senderPort"
+        ]
+      ]
+    },
+    {
+      "when": "receiverPort",
+      "triples": [
+        [
+          "#receiverPort",
+          "a",
+          ":Port"
+        ],
+        [
+          "#requirement",
+          "receiverPort",
+          "#receiverPort"
+        ],
+        [
+          "#receiverPort",
+          "label",
+          "@receiverPort"
+        ]
+      ]
+    },
+    {
+      "when": "protocol",
+      "triples": [
+        [
+          "#protocol",
+          "a",
+          ":Protocol"
+        ],
+        [
+          "#requirement",
+          "protocol",
+          "#protocol"
+        ],
+        [
+          "#protocol",
+          "label",
+          "@protocol"
+        ]
+      ]
+    },
+    {
+      "when": "guard",
+      "triples": [
+        [
+          "#guard",
+          "a",
+          ":Guard"
+        ],
+        [
+          "#requirement",
+          "guard",
+          "#guard"
+        ],
+        [
+          "#guard",
+          "label",
+          "@guard"
+        ]
+      ]
+    },
+    {
+      "when": "payload",
+      "triples": [
+        [
+          "#payload",
+          "a",
+          ":Payload"
+        ],
+        [
+          "#requirement",
+          "payload",
+          "#payload"
+        ],
+        [
+          "#payload",
+          "label",
+          "@payload"
+        ]
+      ]
+    },
+    {
+      "when": "senderPortOwner",
+      "triples": [
+        [
+          "#senderPortOwner",
+          "a",
+          ":Party"
+        ],
+        [
+          "#senderPortOwner",
+          "label",
+          "@senderPortOwner"
+        ],
+        [
+          "#senderPort",
+          "portOf",
+          "#senderPortOwner"
+        ]
+      ]
+    },
+    {
+      "when": "receiverPortOwner",
+      "triples": [
+        [
+          "#receiverPortOwner",
+          "a",
+          ":Party"
+        ],
+        [
+          "#receiverPortOwner",
+          "label",
+          "@receiverPortOwner"
+        ],
+        [
+          "#receiverPort",
+          "portOf",
+          "#receiverPortOwner"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "matches": [
+          "level",
+          "软件"
+        ]
+      },
+      "triples": [
+        [
+          "#requirement",
+          "level",
+          ":Software"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "matches": [
+          "level",
+          "设备"
+        ]
+      },
+      "triples": [
+        [
+          "#requirement",
+          "level",
+          ":Device"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "matches": [
+          "level",
+          "硬件"
+        ]
+      },
+      "triples": [
+        [
+          "#requirement",
+          "level",
+          ":Hardware"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "eq": [
+          "payloadType",
+          "DataObject"
+        ]
+      },
+      "triples": [
+        [
+          "#payload",
+          "a",
+          ":DataObject"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "eq": [
+          "payloadType",
+          "PhysicalQuantity"
+        ]
+      },
+      "triples": [
+        [
+          "#payload",
+          "a",
+          ":PhysicalQuantity"
+        ]
+      ]
+    },
+    {
+      "when": "condition",
+      "triples": [
+        [
+          "#condition",
+          "a",
+          ":Conditional"
+        ],
+        [
+          "#requirement",
+          "activation",
+          "#condition"
+        ],
+        [
+          "#condition",
+          "triggerKey",
+          "@condition"
+        ],
+        [
+          "#requirement",
+          "candidate",
+          ":T01"
+        ]
+      ]
+    },
+    {
+      "when": "periodic",
+      "triples": [
+        [
+          "#periodic",
+          "a",
+          ":Periodic"
+        ],
+        [
+          "#requirement",
+          "activation",
+          "#periodic"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "periodic",
+          "guard"
+        ]
+      },
+      "triples": [
+        [
+          "#periodic",
+          "scopeKind",
+          ":StateGated"
+        ],
+        [
+          "#requirement",
+          "candidate",
+          ":T03"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "periodic",
+          {
+            "not": "guard"
+          }
+        ]
+      },
+      "triples": [
+        [
+          "#periodic",
+          "scopeKind",
+          ":Unrestricted"
+        ],
+        [
+          "#requirement",
+          "candidate",
+          ":T02"
+        ]
+      ]
+    },
+    {
+      "when": true,
+      "triples": [
+        [
+          "#requirement",
+          "guardAmbiguous",
+          "@guardAmbiguous"
+        ]
+      ]
+    },
+    {
+      "when": "burst",
+      "triples": [
+        [
+          "#requirement",
+          "multiplicity",
+          ":Burst"
+        ],
+        [
+          "#requirement",
+          "candidate",
+          ":T04"
+        ],
+        [
+          "#repeat",
+          "a",
+          ":RepeatDefinition"
+        ],
+        [
+          "#requirement",
+          "repeat",
+          "#repeat"
+        ],
+        [
+          "#repeat",
+          "scopeId",
+          "@key"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          {
+            "not": "burst"
+          },
+          "single"
+        ]
+      },
+      "triples": [
+        [
+          "#requirement",
+          "multiplicity",
+          ":Single"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "burst",
+          "count.n"
+        ]
+      },
+      "triples": [
+        [
+          "#repeat",
+          "count",
+          "@count.n"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "burst",
+          "intervalEvent"
+        ]
+      },
+      "triples": [
+        [
+          "#repeat",
+          "intervalEvent",
+          "@intervalEvent"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "periodic",
+          "period.n"
+        ]
+      },
+      "triples": [
+        [
+          "#period",
+          "a",
+          ":Quantity"
+        ],
+        [
+          "#periodic",
+          "period",
+          "#period"
+        ],
+        [
+          "#period",
+          "value",
+          "@period.n"
+        ],
+        [
+          "#period",
+          "unit",
+          "@period.u"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "period.n",
+          "periodTolerance.n"
+        ]
+      },
+      "triples": [
+        [
+          "#periodTolerance",
+          "a",
+          ":Quantity"
+        ],
+        [
+          "#period",
+          "tolerance",
+          "#periodTolerance"
+        ],
+        [
+          "#periodTolerance",
+          "value",
+          "@periodTolerance.n"
+        ],
+        [
+          "#periodTolerance",
+          "unit",
+          "@periodTolerance.u"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "burst",
+          "repeatInterval.n"
+        ]
+      },
+      "triples": [
+        [
+          "#repeatInterval",
+          "a",
+          ":Quantity"
+        ],
+        [
+          "#repeat",
+          "interval",
+          "#repeatInterval"
+        ],
+        [
+          "#repeatInterval",
+          "value",
+          "@repeatInterval.n"
+        ],
+        [
+          "#repeatInterval",
+          "unit",
+          "@repeatInterval.u"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "repeatInterval.n",
+          "repeatTolerance.n"
+        ]
+      },
+      "triples": [
+        [
+          "#repeatTolerance",
+          "a",
+          ":Quantity"
+        ],
+        [
+          "#repeatInterval",
+          "tolerance",
+          "#repeatTolerance"
+        ],
+        [
+          "#repeatTolerance",
+          "value",
+          "@repeatTolerance.n"
+        ],
+        [
+          "#repeatTolerance",
+          "unit",
+          "@repeatTolerance.u"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          {
+            "eq": [
+              "payloadType",
+              "PhysicalQuantity"
+            ]
+          },
+          "physicalNominal.n"
+        ]
+      },
+      "triples": [
+        [
+          "#physicalNominal",
+          "a",
+          ":Quantity"
+        ],
+        [
+          "#payload",
+          "attribute",
+          "#physicalNominal"
+        ],
+        [
+          "#physicalNominal",
+          "value",
+          "@physicalNominal.n"
+        ],
+        [
+          "#physicalNominal",
+          "unit",
+          "@physicalNominal.u"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "physicalNominal.n",
+          "physicalTolerance.n"
+        ]
+      },
+      "triples": [
+        [
+          "#physicalTolerance",
+          "a",
+          ":Quantity"
+        ],
+        [
+          "#physicalNominal",
+          "tolerance",
+          "#physicalTolerance"
+        ],
+        [
+          "#physicalTolerance",
+          "value",
+          "@physicalTolerance.n"
+        ],
+        [
+          "#physicalTolerance",
+          "unit",
+          "@physicalTolerance.u"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "responseBound",
+          "response.n"
+        ]
+      },
+      "triples": [
+        [
+          "#response",
+          "a",
+          ":Quantity"
+        ],
+        [
+          "#deadline",
+          "limit",
+          "#response"
+        ],
+        [
+          "#response",
+          "value",
+          "@response.n"
+        ],
+        [
+          "#response",
+          "unit",
+          "@response.u"
+        ]
+      ]
+    },
+    {
+      "when": "responseBound",
+      "triples": [
+        [
+          "#deadline",
+          "a",
+          ":ResponseDefinition"
+        ],
+        [
+          "#requirement",
+          "response",
+          "#deadline"
+        ],
+        [
+          "#deadline",
+          "scopeId",
+          "@key"
+        ],
+        [
+          "#deadline",
+          "sourceId",
+          "@responseSource"
+        ],
+        [
+          "#deadline",
+          "startEvent",
+          "=trigger"
+        ],
+        [
+          "#deadline",
+          "endEvent",
+          "=complete"
+        ]
+      ]
+    },
+    {
+      "when": "formatBound",
+      "triples": [
+        [
+          "#format",
+          "a",
+          ":FormatDefinition"
+        ],
+        [
+          "#requirement",
+          "format",
+          "#format"
+        ],
+        [
+          "#format",
+          "sourceId",
+          "@formatSource"
+        ],
+        [
+          "#format",
+          "definesPayload",
+          "#payload"
+        ],
+        [
+          "#format",
+          "provenance",
+          "@formatDefinition"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "eq": [
+          "topology",
+          "multi"
+        ]
+      },
+      "triples": [
+        [
+          "#topology",
+          "a",
+          ":MultiDeviceBus"
+        ],
+        [
+          "#requirement",
+          "communicationContext",
+          "#topology"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "eq": [
+          "topology",
+          "single"
+        ]
+      },
+      "triples": [
+        [
+          "#topology",
+          "a",
+          ":SingleTargetConnection"
+        ],
+        [
+          "#requirement",
+          "communicationContext",
+          "#topology"
+        ]
+      ]
+    },
+    {
+      "when": {
+        "all": [
+          "condition",
+          "hasInternalKnowledge"
+        ]
+      },
+      "triples": [
+        [
+          "#condition",
+          "internal",
+          "@internal"
+        ]
+      ]
+    },
+    {
+      "when": "verifiedState",
+      "triples": [
+        [
+          "#state",
+          "a",
+          ":StateDefinition"
+        ],
+        [
+          "#condition",
+          "stateRef",
+          "#state"
+        ],
+        [
+          "#state",
+          "stateKey",
+          "@condition"
+        ],
+        [
+          "#state",
+          "sourceId",
+          "@ctx.stateSource"
+        ]
+      ]
+    },
+    {
+      "when": true,
+      "triples": [
+        [
+          "#requirement",
+          "observedSender",
+          "@seen.sender"
+        ]
+      ]
+    },
+    {
+      "when": true,
+      "triples": [
+        [
+          "#requirement",
+          "observedReceiver",
+          "@seen.receiver"
+        ]
+      ]
+    },
+    {
+      "when": true,
+      "triples": [
+        [
+          "#requirement",
+          "observedSenderPort",
+          "@seen.senderPort"
+        ]
+      ]
+    },
+    {
+      "when": true,
+      "triples": [
+        [
+          "#requirement",
+          "observedReceiverPort",
+          "@seen.receiverPort"
+        ]
+      ]
+    }
+  ],
+  "nodeIdentity": {
+    "sender": "party",
+    "receiver": "party",
+    "senderPortOwner": "party",
+    "receiverPortOwner": "party"
+  },
+  "ruleConclusions": {
+    "MissingWrittenSenderPort": "已识别发送方，未找到显式发送端口",
+    "MissingWrittenReceiverPort": "已识别接收方，未找到显式接收端口",
+    "NamedBothEndpoints": "发送方、接收方及两端端口均已写出",
+    "SharedBusSend": "多设备总线发送",
+    "SoftwareSend": "软件级发送",
+    "SendWithSender": "含发送方的发送需求",
+    "SendWithReceiver": "含接收方的发送需求",
+    "PeriodicSend": "周期发送",
+    "ConditionalSend": "条件发送",
+    "BurstForm": "一次启动一组发送",
+    "GatedPeriodForm": "使能期间周期发送"
+  },
+  "derivations": [
+    [
+      "payloadType",
+      "classify",
+      [
+        "payload",
+        [
+          [
+            "采样值|报文|数据|消息|记录|数据包|字节|帧|信息|指令|编码",
+            "DataObject"
+          ],
+          [
+            "电平|时钟信号|物理量|电压|电流|脉冲|频率信号",
+            "PhysicalQuantity"
+          ]
+        ]
+      ]
+    ],
+    [
+      "senderPortOwner",
+      "owner",
+      [
+        "senderPort",
+        "sender"
+      ]
+    ],
+    [
+      "receiverPortOwner",
+      "owner",
+      [
+        "receiverPort",
+        "receiver"
+      ]
+    ],
+    [
+      "period",
+      "quantity",
+      [
+        [
+          "period",
+          "(?P<n>-?\\d+(?:\\.\\d+)?)\\s*(?P<u>毫秒|微秒|秒|ms|us|μs|s)"
+        ]
+      ]
+    ],
+    [
+      "periodTolerance",
+      "quantity",
+      [
+        [
+          "periodTolerance",
+          "(?P<n>-?\\d+(?:\\.\\d+)?)\\s*(?P<u>毫秒|微秒|秒|ms|us|μs|s)"
+        ]
+      ]
+    ],
+    [
+      "repeatInterval",
+      "quantity",
+      [
+        [
+          "repeatInterval",
+          "(?P<n>-?\\d+(?:\\.\\d+)?)\\s*(?P<u>毫秒|微秒|秒|ms|us|μs|s)"
+        ]
+      ]
+    ],
+    [
+      "repeatTolerance",
+      "quantity",
+      [
+        [
+          "repeatTolerance",
+          "(?P<n>-?\\d+(?:\\.\\d+)?)\\s*(?P<u>毫秒|微秒|秒|ms|us|μs|s)"
+        ]
+      ]
+    ],
+    [
+      "response",
+      "quantity",
+      [
+        [
+          "response",
+          "(?P<n>-?\\d+(?:\\.\\d+)?)\\s*(?P<u>毫秒|微秒|秒|ms|us|μs|s)"
+        ]
+      ]
+    ],
+    [
+      "physicalNominal",
+      "quantity",
+      [
+        [
+          "text",
+          "(?:电压为?|频率为?|温度为?)\\s*(?P<n>-?\\d+(?:\\.\\d+)?)\\s*(?P<u>Hz|V|℃)"
+        ]
+      ]
+    ],
+    [
+      "physicalTolerance",
+      "quantity",
+      [
+        [
+          "physicalTolerance",
+          "(?P<n>-?\\d+(?:\\.\\d+)?)\\s*(?P<u>ppm|%|Hz|V|℃)"
+        ]
+      ]
+    ],
+    [
+      "count",
+      "number",
+      [
+        [
+          "repeatCount",
+          "(?P<n>\\d+)"
+        ]
+      ]
+    ],
+    [
+      "periodic",
+      "condition",
+      {
+        "any": [
+          "period",
+          {
+            "matches": [
+              "activation",
+              "周期|每隔|定时|每\\d"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "condition",
+      "choose",
+      [
+        [
+          {
+            "all": [
+              "activation",
+              {
+                "matches": [
+                  "activation",
+                  "当|满足|触发|收到|发生|后"
+                ]
+              },
+              {
+                "not": {
+                  "matches": [
+                    "activation",
+                    "每隔|周期"
+                  ]
+                }
+              }
+            ]
+          },
+          "@activation"
+        ]
+      ]
+    ],
+    [
+      "guardAmbiguous",
+      "condition",
+      {
+        "all": [
+          "guard",
+          {
+            "not": {
+              "any": [
+                "periodic",
+                "condition"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "burst",
+      "condition",
+      {
+        "any": [
+          "repeatCount",
+          {
+            "matches": [
+              "text",
+              "连发|连续(?:发送|上报|输出)"
+            ]
+          },
+          {
+            "eq": [
+              "ctx.multiplicity",
+              "Burst"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "single",
+      "condition",
+      {
+        "any": [
+          {
+            "eq": [
+              "ctx.multiplicity",
+              "Single"
+            ]
+          },
+          {
+            "matches": [
+              "text",
+              "发送一次|上报一次|每周期一[次帧]|仅发一次"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "textTopology",
+      "classify",
+      [
+        "text",
+        [
+          [
+            "(?:同一|同条)总线上?(?:存在|连接|有)?多个设备",
+            "multi"
+          ],
+          [
+            "直连单个|单对象直连",
+            "single"
+          ]
+        ]
+      ]
+    ],
+    [
+      "topology",
+      "choose",
+      [
+        [
+          "textTopology",
+          "@textTopology"
+        ],
+        [
+          true,
+          "@ctx.topology"
+        ]
+      ]
+    ],
+    [
+      "inlineFormat",
+      "condition",
+      {
+        "all": [
+          "format",
+          {
+            "matches": [
+              "text",
+              "格式为|编码为|采用.{0,16}编码"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "verifiedFormat",
+      "condition",
+      {
+        "all": [
+          {
+            "same": [
+              "ctx.formatFor",
+              "payload"
+            ]
+          },
+          "ctx.formatSource",
+          "ctx.formatDefinition"
+        ]
+      }
+    ],
+    [
+      "formatBound",
+      "condition",
+      {
+        "all": [
+          "payload",
+          {
+            "any": [
+              "inlineFormat",
+              "verifiedFormat"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "formatDefinition",
+      "choose",
+      [
+        [
+          "inlineFormat",
+          "@format"
+        ],
+        [
+          "verifiedFormat",
+          "@ctx.formatDefinition"
+        ]
+      ]
+    ],
+    [
+      "formatSource",
+      "choose",
+      [
+        [
+          "inlineFormat",
+          "@key"
+        ],
+        [
+          "verifiedFormat",
+          "@ctx.formatSource"
+        ]
+      ]
+    ],
+    [
+      "inlineResponse",
+      "condition",
+      {
+        "all": [
+          "condition",
+          "response.n",
+          {
+            "matches": [
+              "response",
+              "(?:自|从).*(?:到|至).*完成|(?:条件满足|触发|收到).*(?:内|完成)"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "linkedResponse",
+      "condition",
+      {
+        "all": [
+          "condition",
+          "ctx.responseSource",
+          {
+            "same": [
+              "condition",
+              "ctx.responseFor"
+            ]
+          },
+          {
+            "matches": [
+              "ctx.responseDefinition",
+              "^(?:自|从)(?:触发条件满足|条件满足|触发事件发生)(?:起)?(?:到|至)(?:本次)?发送完成(?:的时间)?(?:应)?(?:不超过|不大于|最多)\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:毫秒|微秒|秒|ms|us|μs|s)[。.]?$"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "responseBound",
+      "condition",
+      {
+        "any": [
+          "inlineResponse",
+          "linkedResponse"
+        ]
+      }
+    ],
+    [
+      "effectiveResponse",
+      "choose",
+      [
+        [
+          "inlineResponse",
+          "@response"
+        ],
+        [
+          "linkedResponse",
+          "@ctx.responseDefinition"
+        ]
+      ]
+    ],
+    [
+      "response",
+      "quantity",
+      [
+        [
+          "effectiveResponse",
+          "(?P<n>-?\\d+(?:\\.\\d+)?)\\s*(?P<u>毫秒|微秒|秒|ms|us|μs|s)"
+        ]
+      ]
+    ],
+    [
+      "responseSource",
+      "choose",
+      [
+        [
+          "inlineResponse",
+          "@key"
+        ],
+        [
+          "linkedResponse",
+          "@ctx.responseSource"
+        ]
+      ]
+    ],
+    [
+      "hasInternalKnowledge",
+      "condition",
+      {
+        "any": [
+          {
+            "eq": [
+              "ctx.stateKind",
+              "internal"
+            ]
+          },
+          {
+            "eq": [
+              "ctx.stateKind",
+              "external"
+            ]
+          }
+        ]
+      }
+    ],
+    [
+      "internal",
+      "condition",
+      {
+        "eq": [
+          "ctx.stateKind",
+          "internal"
+        ]
+      }
+    ],
+    [
+      "verifiedState",
+      "condition",
+      {
+        "all": [
+          "internal",
+          "ctx.stateDefinition",
+          "ctx.stateSource",
+          {
+            "same": [
+              "condition",
+              "ctx.stateFor"
+            ]
+          }
+        ]
+      }
+    ]
+  ],
+  "units": {
+    "毫秒": "ms",
+    "微秒": "us",
+    "μs": "us",
+    "秒": "s"
+  },
+  "scope": {
+    "operator": "operator",
+    "negative": "禁止|不得|不应(?!超过|大于|小于|多于|少于|低于)|不能(?!超过|大于|小于|多于|少于|低于)|无需|不允许|不要|未发送|不发送|不再发送",
+    "ambiguous": "否则|除非|可选择|可以|或许|可能",
+    "notSend": "(?:须|应|必须|负责)接收(?:来自|数据|报文|消息)"
+  },
+  "promptExample": "「甲从TX3按CAN协议向乙上报气温报文」中 sender=甲、senderPort=TX3、protocol=CAN、receiver=乙、receiverPort 为空、payload=气温报文。",
+  "disjointEvidence": [
+    [
+      "senderPort",
+      "receiverPort"
+    ],
+    [
+      "period",
+      "periodTolerance"
+    ],
+    [
+      "repeatInterval",
+      "repeatTolerance"
+    ],
+    [
+      "period",
+      "repeatInterval"
+    ],
+    [
+      "periodTolerance",
+      "repeatTolerance"
+    ],
+    [
+      "sender",
+      "senderPort"
+    ],
+    [
+      "receiver",
+      "receiverPort"
+    ]
+  ]
+}

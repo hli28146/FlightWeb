@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>航电需求审查台</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/assets/style.css">
+    <script defer src="/assets/app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="工作台侧栏">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>航电需求审查台</strong></div>
+        <button class="new-chat" id="newChat"><span aria-hidden="true">＋</span>新建对话</button>
+        <nav class="navigation" aria-label="主导航">
+          <button id="workNav" class="selected" aria-current="page"><span class="nav-icon chat-icon" aria-hidden="true"></span>审查对话</button>
+          <button id="templateNav"><span class="nav-icon book-icon" aria-hidden="true"></span>模板与规则</button>
+        </nav>
+        <section id="history" hidden aria-labelledby="historyTitle">
+          <h2 id="historyTitle">本次对话</h2>
+          <ol id="turnList"></ol>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-bar">
+          <h2 id="analysisTitle">航电需求分析</h2>
+          <span id="health" class="health" role="status">连接模型中</span>
+        </header>
+
+        <section id="work" aria-label="需求审查对话">
+          <div class="feed" id="feed">
+            <div class="thread">
+              <section id="empty" class="welcome" aria-labelledby="welcomeTitle">
+                <div class="hero-mark" aria-hidden="true"><span class="brand-mark"></span></div>
+                <h1 id="welcomeTitle">今天要审查哪条需求？</h1>
+                <p>输入一条航电需求，查看字段抽取、业务规则检查和本体推理结果。补充信息后，可复查并生成规范语句。</p>
+                <div id="samplePanel" hidden>
+                  <h2>从示例开始</h2>
+                  <div id="sampleCards" class="sample-cards"></div>
+                </div>
+              </section>
+              <div id="transcript" aria-label="历史消息"></div>
+              <section id="results" class="turn" hidden aria-label="最近一轮审查">
+                <div class="user-message">
+                  <div class="user-head"><span>你</span><button class="inline-button" id="editSentence">修改原句</button></div>
+                  <p id="submittedText"></p>
+                </div>
+                <div class="assistant-message">
+                  <div class="assistant-head">
+                    <span class="assistant-mark" aria-hidden="true"><span class="brand-mark"></span></span>
+                    <div><h2>需求分析</h2><small id="runInfo"></small></div>
+                  </div>
+                  <p id="turnStatus" class="turn-status" role="status" hidden></p>
+                  <div id="output" hidden>
+                    <div id="verdict"></div>
+                    <div class="review" id="review">
+                      <div class="tabs" role="tablist" aria-label="分析明细">
+                        <button type="button" role="tab" class="on" data-tab="fields" aria-selected="true">字段抽取</button>
+                        <button type="button" role="tab" data-tab="rules" aria-selected="false" tabindex="-1">业务规则</button>
+                        <button type="button" role="tab" data-tab="owl" aria-selected="false" tabindex="-1">本体推理</button>
+                        <button type="button" role="tab" data-tab="rdf" aria-selected="false" tabindex="-1">实例数据</button>
+                      </div>
+                      <div id="content" class="resultbody" role="tabpanel" tabindex="0"></div>
+                    </div>
+                    <section id="generation" class="generation" hidden>
+                      <div class="generation-bar">
+                        <div><h3>生成规范需求</h3><p id="generationStatus" role="status"></p></div>
+                        <div class="actions">
+                          <button id="generate" class="subbutton">生成</button>
+                          <button id="copyGenerated" class="subbutton" hidden>复制语句</button>
+                        </div>
+                      </div>
+                      <textarea id="generated" rows="3" readonly hidden aria-label="生成的规范需求语句"></textarea>
+                    </section>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div class="composer-dock">
+            <section class="composer" aria-label="需求输入">
+              <label class="sr" for="sentence">待检查的需求原文</label>
+              <textarea id="sentence" rows="2" maxlength="1600" placeholder="输入一条航电需求…"></textarea>
+              <div class="composer-controls">
+                <div class="composer-tools">
+                  <label class="example-picker"><span class="sr">载入示例</span><select id="examples"><option value="">载入示例</option></select></label>
+                  <button id="openKnowledge" class="tool-button" aria-haspopup="dialog">知识文件</button>
+                  <button id="openContext" class="tool-button" aria-haspopup="dialog">工程上下文</button>
+                </div>
+                <div class="send-controls">
+                  <span id="length">0 / 1600</span>
+                  <button class="primary" id="analyze" disabled><span id="analyzeLabel">分析需求</span><span aria-hidden="true">↑</span></button>
+                </div>
+              </div>
+            </section>
+            <div class="composer-note">
+              <span id="selectionSummary">正在加载知识文件</span>
+              <span class="shortcut"><kbd>Enter</kbd> 提交 <span aria-hidden="true">/</span> <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
+            </div>
+            <p id="feedback" role="status"></p>
+          </div>
+        </section>
+
+        <section id="library" hidden aria-labelledby="libraryTitle">
+          <div class="library-content">
+            <div class="library-head">
+              <div><h1 id="libraryTitle">模板与规则</h1><p>查看所选知识文件中的模板、业务规则和 SWRL 表达式。</p></div>
+              <a class="subbutton" id="downloadOntology" href="/api/ontology">下载 OWL 本体</a>
+            </div>
+            <div id="libraryBody" class="resultbody"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="knowledge" aria-labelledby="knowledgeTitle">
+      <div class="dialog-head"><h2 id="knowledgeTitle">知识文件</h2><form method="dialog"><button class="icon-button" aria-label="关闭知识文件">×</button></form></div>
+      <div class="dialog-body">
+        <div class="knowledge-grid">
+          <label>预设<select id="preset"><option value="">自定义</option></select></label>
+          <label>需求模板<select id="templateId"></select></label>
+          <label>Template<select id="templateFileId"></select></label>
+          <label>Rules<select id="rulesFileId"></select></label>
+          <label>OWL<select id="ontologyFileId"></select></label>
+        </div>
+        <p id="knowledgeStatus" role="status"></p>
+        <div class="template-preview">
+          <div><h3 id="templateCardTitle">需求模板</h3><small id="templateCardId"></small></div>
+          <p id="templateCardSummary"></p>
+          <button id="viewTemplate" class="inline-button">查看完整模板</button>
+        </div>
+      </div>
+      <form class="dialog-foot" method="dialog"><button class="primary">完成</button></form>
+    </dialog>
+
+    <dialog id="background" aria-labelledby="contextTitle">
+      <div class="dialog-head"><h2 id="contextTitle">补充工程上下文</h2><form method="dialog"><button class="icon-button" aria-label="关闭工程上下文">×</button></form></div>
+      <div class="dialog-body">
+        <div id="samplingEvidence" hidden>
+          <div class="knowledge-grid">
+            <label>触发来源<select id="stateKind"><option value="">待确认</option><option value="internal">内部变量或状态</option><option value="external">外部事件</option></select></label>
+            <label>采样对象原文<input id="followupFor"></label>
+            <label>后续处理需求编号<input id="followupSource"></label>
+            <label>后续处理定义<input id="followupDefinition"></label>
+            <label>触发条件原文<input id="stateFor"></label>
+            <label>状态变化需求编号<input id="stateSource"></label>
+            <label>状态变化定义<input id="stateDefinition"></label>
+          </div>
+        </div>
+        <div class="knowledge-grid" id="sendContext">
+          <label>连接拓扑<select id="topology"><option value="">尚未确认</option><option value="single">直连单个外部对象</option><option value="multi">同一总线多个设备</option></select></label>
+          <label>每次启动<select id="multiplicity"><option value="">尚未确认</option><option value="Single">单次发送</option><option value="Burst">连续多次发送</option></select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="complete">本条允许引用的相关资料已审查完毕</label>
+        <label class="more">关联证据（可选 JSON）<textarea id="extra" rows="2" placeholder='例如 {"portOwners":{"senderPort:TX1":"导航应用"}}'></textarea></label>
+      </div>
+      <form class="dialog-foot" method="dialog"><button class="primary">完成</button></form>
+    </dialog>
+  </body>
+</html>
